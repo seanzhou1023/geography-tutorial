@@ -1,0 +1,412 @@
+/*
+ * Lesson 2.3 texts — English.
+ * Markup: **bold**, *italic*, `pill`, [[part|coloured term]] (part = jun, dec, mar, sep,
+ * equinox, solstice, cancer, capricorn, equator, arctic, antarctic, nh, sh, axis, tilt,
+ * np, sp, orbit, rotation, revolution, direct, slanted, high, mid, low, latitude),
+ * blank line = new paragraph, "- " = bullet. {{x}} = value filled in by code.
+ * Arrays must keep the same order in every language (the first option of a
+ * mini-question is the correct one; quiz answers are given by index).
+ */
+GT.i18n.add('en', {
+  l2_3: {
+    // Example places used throughout the lesson (each language picks familiar cities).
+    // Latitudes are rounded to 40°N so the numbers match the text (73° / 50° / 27°).
+    city: { name: 'New York', lat: 40, lon: -74 },
+    south: { name: 'Buenos Aires', lat: -34.6, lon: -58.4 },
+
+    words: {
+      sun: 'Sun', earth: 'Earth', n: 'N', s: 'S', np: 'North Pole', sp: 'South Pole', axis: 'Axis',
+      directRays: 'Direct rays', sunlight: 'Sunlight', daySide: 'Day', nightSide: 'Night',
+      terminator: 'Day–night line', pick: 'Your latitude',
+      date: 'Date', time: 'Time', sunrise: 'Sunrise', sunset: 'Sunset', daylight: 'Daylight',
+      noonHeight: 'Noon Sun height', lean: 'North Pole leans',
+      toward: 'Toward the Sun', away: 'Away from the Sun', neither: 'Neither (sideways)',
+      lat0: '0°', latN: '{{v}}°N', latS: '{{v}}°S',
+      checkYourself: 'Check yourself',
+      dirs: ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'],
+      N: 'N', E: 'E', S: 'S', W: 'W', north: 'North', south: 'South', shadow: 'Your shadow',
+      belowHorizon: 'Below the horizon', allDay: '24 h — the Sun never sets', noDay: '0 h — the Sun never rises',
+      dayTime: 'daytime', nightTime: 'night', spin: 'Spin Earth',
+      sunTimeNote: 'Times are “sun time”: the Sun is highest at 12:00. Real clocks can differ by about an hour (time zones, daylight saving).',
+      seasons: { spring: 'spring', summer: 'summer', fall: 'fall', winter: 'winter' },
+      seasonIcons: { spring: '🌱', summer: '☀️', fall: '🍂', winter: '❄️' },
+      startOf: 'Start of {{season}}'
+    },
+
+    ev: {
+      mar: { name: 'Spring equinox', alt: 'March equinox' },
+      jun: { name: 'Summer solstice', alt: 'June solstice' },
+      sep: { name: 'Fall equinox', alt: 'September equinox' },
+      dec: { name: 'Winter solstice', alt: 'December solstice' },
+      equinox: { name: 'Equinox' }
+    },
+
+    lines: {
+      equator: { name: 'Equator', lat: '0°', desc: 'The middle line, halfway between the two poles. It splits Earth into the Northern and Southern Hemispheres.' },
+      nh: { name: 'Northern Hemisphere', lat: 'N', desc: 'The half of Earth north of the Equator — home to most of the world’s land and people.' },
+      sh: { name: 'Southern Hemisphere', lat: 'S', desc: 'The half of Earth south of the Equator, with Australia, most of South America and Antarctica.' },
+      cancer: { name: 'Tropic of Cancer', lat: '23.5°N', desc: 'The farthest **north** the Sun can ever be straight overhead. That happens on the June solstice.' },
+      capricorn: { name: 'Tropic of Capricorn', lat: '23.5°S', desc: 'The farthest **south** the Sun can ever be straight overhead. That happens on the December solstice.' },
+      arctic: { name: 'Arctic Circle', lat: '66.5°N', desc: 'North of this line, the Sun stays up for 24 hours on the June solstice — and never rises on the December solstice.' },
+      antarctic: { name: 'Antarctic Circle', lat: '66.5°S', desc: 'The southern twin of the Arctic Circle: 24-hour daylight in December, 24-hour darkness in June.' }
+    },
+
+    // The rows of the worksheet chart, for each key day.
+    facts: {
+      labels: { season: 'Season begins', date: 'Date', tilt: 'North Pole leans', daylight: 'Daylight (north)', rays: 'Direct rays', height: 'Sun’s path in the sky' },
+      jun: { season: 'Summer', date: 'Around June 21', tilt: 'Toward the Sun', daylight: 'Longest day of the year', rays: 'Tropic of Cancer (23.5°N)', height: 'Highest' },
+      dec: { season: 'Winter', date: 'Around December 21', tilt: 'Away from the Sun', daylight: 'Shortest day of the year', rays: 'Tropic of Capricorn (23.5°S)', height: 'Lowest' },
+      equinox: { season: 'Spring (March) · Fall (September)', date: 'Around March 20 · September 22', tilt: 'Neither — sideways', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' },
+      mar: { season: 'Spring', date: 'Around March 20', tilt: 'Neither — sideways', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' },
+      sep: { season: 'Fall', date: 'Around September 22', tilt: 'Neither — sideways', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' }
+    },
+
+    slides: {
+      intro: {
+        kicker: 'Lesson 2.3 · Welcome',
+        title: 'Why are summer days so long?',
+        body: [
+          'In **New York**, the Sun shines for almost **15 hours** on a day in late June — but only about **9 hours** in late December. Why does daylight change so much?',
+          'The answer comes from Earth’s yearly trip around the Sun. Along the way there are **four special days**: two [[solstice|solstices]] and two [[equinox|equinoxes]]. They mark the start of the four seasons.',
+          'Press **Play a year** and watch the daylight bar grow and shrink. Earth pauses on each special day.'
+        ],
+        try: 'Watch the daylight bar as Earth goes around',
+        play: 'Play a year',
+        hint: 'One year takes about 20 seconds.',
+        daylight: 'Daylight in New York'
+      },
+
+      motions: {
+        kicker: 'Get ready · 1',
+        title: 'Earth spins and Earth orbits',
+        body: [
+          'Earth moves in two ways at the same time:',
+          '- **Spin:** Earth turns around an imaginary line called its [[axis|axis]], which runs through the [[np|North Pole]] and the [[sp|South Pole]]. One full turn takes **1 day** (24 hours). The side facing the Sun has day; the other side has night. This is called [[rotation|rotation]].\n- **Orbit:** at the same time, Earth travels around the Sun along a path called its [[orbit|orbit]]. One full trip takes **1 year** (about 365¼ days). This is called [[revolution|revolution]].',
+          'Switch between the two motions and watch.'
+        ],
+        try: 'Switch between Spin and Orbit',
+        spinBtn: '🌍 Spin · 1 day',
+        orbitBtn: '☀️ Orbit · 1 year',
+        clock: 'Sun time in {{city}}',
+        q: 'How long does Earth take to travel once around the Sun?',
+        qOptions: ['1 year (about 365¼ days)', '1 day (24 hours)', '1 month (about 30 days)'],
+        qRight: 'Yes! One trip around the Sun is one year.',
+        qWrong: 'Not quite. One **spin** is a day — how long is one full **trip** around the Sun?'
+      },
+
+      tilt: {
+        kicker: 'Get ready · 2',
+        title: 'Earth is tilted',
+        body: [
+          'Earth’s [[axis|axis]] is not straight up and down. It leans about **23.5°** — this lean is called Earth’s [[tilt|tilt]].',
+          'Here is the key idea: as Earth travels around the Sun, the axis **always points the same way in space**, toward the North Star ★. So:',
+          '- For part of the year, the North Pole leans **toward** the Sun.\n- Half a year later, it leans **away** from the Sun.\n- In between, it leans **neither** toward nor away — just sideways.',
+          'Drag Earth around its orbit and watch which way the North Pole leans. Then try **No tilt**.'
+        ],
+        try: 'Drag the slider to move Earth',
+        move: 'Move Earth along its orbit',
+        tilted: 'Tilted 23.5°',
+        noTilt: 'No tilt',
+        play: 'Orbit',
+        starNote: 'Every axis points to the same star ★, no matter where Earth is.',
+        noTiltNote: 'With no tilt, sunlight would hit Earth the same way all year — there would be no seasons!',
+        q: 'Half a year after the North Pole leans toward the Sun, which way does it lean?',
+        qOptions: ['Away from the Sun', 'Still toward the Sun', 'Straight up — no lean'],
+        qRight: 'Right! The axis keeps pointing the same way, but now Earth is on the other side of the Sun.',
+        qWrong: 'Look again: the axis keeps pointing at the North Star while Earth moves to the far side of the Sun.'
+      },
+
+      lines: {
+        kicker: 'Get ready · 3',
+        title: 'Five special lines on the globe',
+        body: [
+          'Mapmakers draw imaginary circles around the globe called lines of [[latitude|latitude]]. They are measured in degrees north (N) or south (S) of the [[equator|Equator]] (0°), which splits Earth into the [[nh|Northern]] and [[sh|Southern]] Hemispheres.',
+          'Four more lines matter in this lesson:',
+          '- [[cancer|Tropic of Cancer]] — 23.5°N\n- [[capricorn|Tropic of Capricorn]] — 23.5°S\n- [[arctic|Arctic Circle]] — 66.5°N\n- [[antarctic|Antarctic Circle]] — 66.5°S',
+          'Notice **23.5** again? These lines exist because of Earth’s tilt!'
+        ],
+        try: 'Take the tour, or tap each line',
+        pick: 'Tap a line or a name to learn about it.',
+        explored: 'Explored {{n}} / {{total}}',
+        allDone: 'You found all the special lines! 🎉'
+      },
+
+      rays: {
+        kicker: 'Get ready · 4',
+        title: 'Direct rays are stronger',
+        body: [
+          'When the Sun is **straight overhead** (90°), its light hits the ground head-on. We call this [[direct|direct rays]]. The energy is packed into a small patch, so the ground heats up a lot.',
+          'When the Sun is **low** in the sky, the same beam of light spreads over a much bigger patch. These [[slanted|slanted rays]] give each square of ground much less heat.',
+          'Lower the Sun and watch the patch of light stretch out. Each red dot is the same amount of energy.'
+        ],
+        try: 'Drag the slider or tap a preset',
+        aria: 'A beam of sunlight hitting the ground',
+        patch: 'Lit patch',
+        slider: 'Sun height above the horizon',
+        sunHeight: 'Sun height',
+        area: 'Size of lit patch',
+        heat: 'Heat per square',
+        presets: { overhead: 'Overhead · 90°', summer: 'Summer noon · 73°', equinox: 'Equinox noon · 50°', winter: 'Winter noon · 27°' },
+        cardsTitle: 'Myth or fact?',
+        cards: [
+          { tag: 'Myth?', front: 'It’s summer when Earth is closest to the Sun.', back: '**Myth!** Earth is closest to the Sun in early **January** — during winter in the north. The distance changes by only about 3%.' },
+          { tag: 'Myth?', front: 'The whole world has summer at the same time.', back: '**Myth!** When it is summer in the Northern Hemisphere, it is winter in the Southern Hemisphere.' },
+          { tag: 'Question', tagClass: 'q', front: 'So what really causes the seasons?', back: '**The tilt!** It changes how **direct** the sunlight is and how **long** the days are.' }
+        ]
+      },
+
+      four: {
+        kicker: 'The big picture',
+        title: 'Two solstices and two equinoxes',
+        body: [
+          'As Earth goes around the Sun, four days stand out. Their names come from the Northern Hemisphere:',
+          '- [[mar|Spring equinox]] (around March 20): the axis leans sideways — neither toward nor away from the Sun.\n- [[jun|Summer solstice]] (around June 21): the North Pole leans **most toward** the Sun.\n- [[sep|Fall equinox]] (around September 22): sideways again.\n- [[dec|Winter solstice]] (around December 21): the North Pole leans **most away** from the Sun.',
+          '*Solstice* comes from Latin for “the Sun stands still”. *Equinox* means “equal night”.'
+        ],
+        try: 'Take the tour, tap an Earth, or drag the date',
+        note: 'The exact dates move by a day or so from year to year, so some books write March 21 or September 23.',
+        closeUp: 'Close-up of Earth on this date (sunlight from the left)',
+        explored: 'Visited {{n}} / {{total}}',
+        allDone: 'You visited all four special days! 🎉',
+        between: '{{date}}: the direct rays are at {{lat}}. The North Pole leans: {{lean}}.'
+      },
+
+      keyday: {
+        spinHint: 'Watch the white dot ride around the ring: yellow = day, dark = night.',
+        listTitle: 'Daylight around the world on this day',
+        dayAt: 'Daylight at {{place}}',
+        overhead: '☀️ At noon the Sun is straight overhead here — these are the direct rays!',
+        polarDay: '🌞 The Sun never sets here today — 24 hours of daylight.',
+        polarNight: '🌑 The Sun never rises here today — 24 hours of darkness.'
+      },
+
+      june: {
+        kicker: 'Key day · 1',
+        title: 'The summer solstice',
+        sub: 'Around June 21 · also called the June solstice',
+        body: [
+          '- The [[nh|Northern Hemisphere]] is tilted **toward** the Sun.\n- The Sun’s [[direct|direct rays]] hit the [[cancer|Tropic of Cancer]] (23.5°N) — the farthest north they ever go.\n- It is the **longest day** of the year in the north. The farther north you go, the longer the day. North of the [[arctic|Arctic Circle]], the Sun **never sets**!\n- The Sun takes its **highest** path across the sky.\n- It marks the **start of summer** in the north.',
+          'Tap the facts to see them on the globe, and tap places in the list to compare their daylight.'
+        ],
+        try: 'Tap the facts and the places',
+        q: 'On the summer solstice, where are the Sun’s direct rays?',
+        qOptions: ['Tropic of Cancer (23.5°N)', 'Equator (0°)', 'Tropic of Capricorn (23.5°S)', 'North Pole'],
+        qRight: 'Correct! In June the direct rays reach their farthest north: the Tropic of Cancer.',
+        qWrong: 'Not quite. Follow the orange direct ray on the globe — which line does it hit?'
+      },
+
+      december: {
+        kicker: 'Key day · 2',
+        title: 'The winter solstice',
+        sub: 'Around December 21 · also called the December solstice',
+        body: [
+          '- The [[nh|Northern Hemisphere]] is tilted **away** from the Sun.\n- The Sun’s [[direct|direct rays]] hit the [[capricorn|Tropic of Capricorn]] (23.5°S) — the farthest south they ever go.\n- It is the **shortest day** of the year in the north. North of the [[arctic|Arctic Circle]], the Sun **never rises**!\n- The Sun takes its **lowest** path across the sky.\n- It marks the **start of winter** in the north.',
+          'Compare it with the summer solstice: everything is flipped.'
+        ],
+        try: 'Tap the facts and the places',
+        q: 'What is special about daylight in the north on the winter solstice?',
+        qOptions: ['It is the shortest day of the year', 'It is the longest day of the year', 'Day and night are equal'],
+        qRight: 'Yes! The north leans away from the Sun, so its days are the shortest.',
+        qWrong: 'Look at the daylight list: what happens to New York’s daylight on this day?'
+      },
+
+      equinox: {
+        kicker: 'Key days · 3 & 4',
+        title: 'The two equinoxes',
+        sub: 'Around March 20 (spring) and September 22 (fall)',
+        body: [
+          '- The axis leans **sideways**: neither hemisphere is tilted toward the Sun.\n- The Sun’s [[direct|direct rays]] hit the [[equator|Equator]] (0°).\n- Day and night are **equal** — about **12 hours** each, almost everywhere on Earth.\n- The Sun’s path is at a **middle** height.\n- The March equinox starts **spring** in the north; the September equinox starts **fall**.',
+          'Seen from the Sun, both equinoxes look the same. The difference is where Earth is heading next: after March the North Pole starts leaning toward the Sun, after September it starts leaning away.'
+        ],
+        try: 'Tap the places — notice they all get 12 hours',
+        q: 'On an equinox, how long is daylight in most places?',
+        qOptions: ['About 12 hours', 'About 24 hours', 'About 6 hours'],
+        qRight: 'Exactly — “equinox” means “equal night”.',
+        qWrong: 'Check the daylight list: the bars are all the same length today.'
+      },
+
+      sky: {
+        kicker: 'From the ground',
+        title: 'The Sun’s path across the sky',
+        body: [
+          'Now stand in New York (about 40°N) and face south. Every day the Sun rises in the east, climbs highest at **noon**, and sets in the west — but the **height** of its path changes with the seasons:',
+          '- [[high|Summer solstice]]: the **highest** path (about 73° at noon). It rises in the northeast, sets in the northwest, and stays up about 15 hours.\n- [[mid|Equinox]]: a **middle** path (50°). It rises due east, sets due west: 12 hours.\n- [[low|Winter solstice]]: the **lowest** path (about 27°). It rises in the southeast, sets in the southwest: about 9 hours.',
+          'Look at your shadow at noon: short in summer, long in winter.'
+        ],
+        try: 'Pick a day, then press Play a day',
+        playDay: 'Play a day',
+        profileTitle: 'The Sun at noon and your shadow',
+        q: 'On which day is your noon shadow the longest?',
+        qOptions: ['Winter solstice', 'Summer solstice', 'Equinox'],
+        qRight: 'Right! The lower the Sun, the longer the shadow — and the winter Sun is the lowest.',
+        qWrong: 'Hint: a low Sun makes a long shadow. On which day is the Sun lowest?'
+      },
+
+      south: {
+        kicker: 'Down under',
+        title: 'Flip it for the Southern Hemisphere',
+        body: [
+          'The [[sh|Southern Hemisphere]] always has the **opposite** season. When the North Pole leans toward the Sun, the South Pole leans away.',
+          '- In **June**, New York starts summer while **Buenos Aires** (Argentina) starts winter.\n- In **December** it is the other way around. That is why people in Argentina and Australia celebrate New Year in summer!\n- The equinoxes swap too: March starts **fall** in the south, September starts **spring**.',
+          'That is why scientists often say **June solstice** and **December solstice** instead of “summer” and “winter” solstice.'
+        ],
+        try: 'Switch between the four days',
+        q: 'On the December solstice, which season begins in Buenos Aires?',
+        qOptions: ['Summer', 'Winter', 'Spring', 'Fall'],
+        qRight: 'Yes! In December the Southern Hemisphere leans toward the Sun, so summer begins there.',
+        qWrong: 'Remember: the south always has the opposite season of the north.'
+      },
+
+      orbit: {
+        kicker: 'Practice · 1',
+        title: 'Read an orbit diagram',
+        body: [
+          'Worksheets often show Earth at four spots (A–D) around the Sun. For each spot, choose the **month**, the **event** and which way the **Northern Hemisphere** tilts.',
+          'Tips:',
+          '- Find the **N** end of each axis. Leaning **toward** the Sun → summer solstice (June). Leaning **away** → winter solstice (December).\n- The other two spots lean **neither** way → equinoxes.\n- Follow the arrows: after June comes September (fall), after December comes March (spring).',
+          'Finished? Press **New diagram** to practice with the picture flipped.'
+        ],
+        try: 'Answer the questions for A, B, C and D',
+        flip: 'New diagram',
+        earthLabel: 'Earth {{l}}',
+        q: { month: 'Month', event: 'Event', tilt: 'Northern Hemisphere tilts' },
+        months: { mar: 'March', jun: 'June', sep: 'September', dec: 'December' },
+        tilts: { toward: 'Toward the Sun', away: 'Away from the Sun', neither: 'Neither' },
+        right: 'Correct!',
+        hints: {
+          month: 'Summer solstice → June, winter solstice → December, spring equinox → March, fall equinox → September.',
+          event: 'Toward the Sun → summer solstice; away → winter solstice; sideways → an equinox. Follow the arrows to tell spring from fall.',
+          tilt: 'Look at the **N** end of the axis. Does it lean toward the Sun, away from it, or neither?'
+        },
+        progress: 'Correct: {{n}} / {{total}}',
+        done: 'Excellent! You can read an orbit diagram.',
+        tableHead: ['Earth', 'Month', 'Event', 'N. Hemisphere tilt']
+      },
+
+      organizer: {
+        kicker: 'Practice · 2',
+        title: 'Fill in the solstice & equinox chart',
+        body: [
+          'Put it all together, just like the worksheet! Tap a word in the **word bank**, then tap the box where it belongs. Each word is used once.',
+          'The **Equinox** column needs two seasons and two dates.'
+        ],
+        try: 'Tap a word, then tap its box',
+        bankTitle: 'Word bank',
+        items: {
+          summer: 'Summer', fall: 'Fall', winter: 'Winter', spring: 'Spring',
+          longest: 'Longest day of year', shortest: 'Shortest day of year', equal: 'Equal day and night',
+          highest: 'Highest Sun height in sky', middle: 'Middle Sun height in sky', lowest: 'Lowest Sun height in sky',
+          equator: 'Equator', cancer: 'Tropic of Cancer', capricorn: 'Tropic of Capricorn',
+          dMar: 'March 20/21', dSep: 'September 22/23', dJun: 'June 21', dDec: 'December 21'
+        },
+        rows: {
+          season: 'Marks the start of which season(s)',
+          date: 'Specific date(s)',
+          day: 'Describe daylight hours',
+          rays: 'Sun’s most direct rays are located where?',
+          sun: 'Height of the Sun’s path in the sky'
+        },
+        rowsSub: { date: 'for the Northern Hemisphere' },
+        cols: { jun: 'Summer solstice', dec: 'Winter solstice', eq: 'Equinox' },
+        pickFirst: 'Pick a word from the word bank first.',
+        right: '“{{item}}” — correct!',
+        wrong: '“{{item}}” doesn’t go there.',
+        hints: {
+          season: 'Summer starts at the summer solstice, winter at the winter solstice, spring and fall at the equinoxes.',
+          date: 'June → summer solstice, December → winter solstice, March and September → equinoxes.',
+          day: 'Summer solstice: longest day. Winter solstice: shortest day. Equinoxes: equal day and night.',
+          rays: 'Direct rays: Tropic of Cancer in June, Tropic of Capricorn in December, the Equator on the equinoxes.',
+          sun: 'The Sun’s path is highest at the summer solstice, lowest at the winter solstice, and in the middle on the equinoxes.'
+        },
+        needTwo: '+{{n}} more',
+        placed: 'Placed {{n}} / {{total}}',
+        done: 'Chart complete! You know your solstices and equinoxes.'
+      },
+
+      summary: {
+        kicker: 'Summary',
+        title: 'Your solstice & equinox cheat sheet',
+        body: [
+          'Earth’s **tilt** + its **trip around the Sun** = the seasons.',
+          '- The tilt moves the **direct rays** between the Tropic of Cancer and the Tropic of Capricorn.\n- It also changes **how long** the days are and **how high** the Sun climbs.\n- The Southern Hemisphere always has the **opposite** season.',
+          'Ready? Take the quiz to check what you learned.'
+        ],
+        cols: { jun: 'Summer solstice', dec: 'Winter solstice', equinox: 'Equinoxes' },
+        ideasTitle: 'Remember',
+        ideas: [
+          '**Solstice** = a pole leans *most* toward the Sun. **Equinox** = no lean, day = night.',
+          'Direct rays: **Cancer** in June, **Equator** in March & September, **Capricorn** in December.',
+          'Seasons come from the **tilt**, not from Earth’s distance to the Sun.'
+        ],
+        cta: 'Take the quiz'
+      }
+    },
+
+    quiz: {
+      q1: {
+        prompt: 'This diagram is drawn the other way around. Which Earth shows the **summer solstice** for the Northern Hemisphere? Tap it.',
+        explain: 'Look for the spot where the **N** end of the axis leans **toward** the Sun. Here the axes lean to the left, so that happens on the **right** side of the orbit.'
+      },
+      q2: {
+        prompt: 'On the summer solstice, the Sun’s direct rays strike the…',
+        options: ['Tropic of Cancer (23.5°N)', 'Equator (0°)', 'Tropic of Capricorn (23.5°S)', 'Arctic Circle (66.5°N)'],
+        explain: 'In June the Northern Hemisphere leans toward the Sun, so the direct rays reach their farthest north: the **Tropic of Cancer**.'
+      },
+      q3: {
+        prompt: 'We have summer because Earth is closest to the Sun then.',
+        explain: '**False.** Earth is actually closest to the Sun in early January — winter in the north. Seasons come from Earth’s **tilt**.'
+      },
+      q4: {
+        prompt: 'Around which date is the winter solstice in the Northern Hemisphere?',
+        options: ['Around December 21', 'Around March 20', 'Around June 21', 'Around September 22'],
+        explain: 'The winter solstice — the shortest day in the north — falls around **December 21**.'
+      },
+      q5: {
+        prompt: 'Watch the Sun cross the sky over New York. Which day is it?',
+        options: ['Winter solstice', 'Summer solstice', 'An equinox'],
+        explain: 'The Sun rose in the **southeast**, stayed **low**, and set in the southwest after only about 9 hours — that is the **winter solstice**.'
+      },
+      q6: {
+        prompt: 'On an equinox, how long is daylight in most places on Earth?',
+        options: ['About 12 hours', 'About 24 hours', 'About 15 hours', 'About 9 hours'],
+        explain: '*Equinox* means “equal night”: about 12 hours of day and 12 hours of night almost everywhere.'
+      },
+      q7: {
+        prompt: 'This globe shows Earth on a solstice, with sunlight coming from the left. Tap the line of latitude that gets the **direct rays**.',
+        explain: 'The direct ray hits Earth head-on. Here the North Pole leans **away** from the Sun, so the direct rays fall on the **Tropic of Capricorn** — this is the December solstice.'
+      },
+      q8: {
+        prompt: 'Match each Sun path with its day (as seen from New York).',
+        leftAlt: ['High path', 'Middle path', 'Low path'],
+        right: ['Summer solstice', 'Equinox', 'Winter solstice'],
+        explain: 'Highest path → summer solstice; middle path → equinox; lowest path → winter solstice.'
+      },
+      q9: {
+        prompt: 'Which of these are true on the June solstice?',
+        options: [
+          'The Northern Hemisphere is tilted toward the Sun',
+          'It is the longest day of the year in the north',
+          'Places north of the Arctic Circle have 24 hours of daylight',
+          'Day and night are equal everywhere',
+          'Winter begins in the Northern Hemisphere',
+          'The Sun is straight overhead at the Equator at noon'
+        ],
+        explain: 'In June the north leans toward the Sun: the longest days, 24-hour daylight inside the Arctic Circle, and direct rays on the Tropic of Cancer — not the Equator.'
+      },
+      q10: {
+        prompt: 'In Sydney, Australia (Southern Hemisphere), which season begins on the December solstice?',
+        options: ['Summer', 'Winter', 'Spring', 'Fall'],
+        explain: 'The Southern Hemisphere has the opposite season, so December brings **summer** to Australia.'
+      },
+      q11: {
+        prompt: 'On the September equinox, the Northern Hemisphere is tilted…',
+        options: ['Neither toward nor away from the Sun', 'Toward the Sun', 'Away from the Sun'],
+        explain: 'On both equinoxes the axis leans sideways, so neither hemisphere leans toward the Sun, and the direct rays fall on the Equator.'
+      },
+      q12: {
+        prompt: 'On the December solstice, places north of the Arctic Circle get 24 hours of darkness.',
+        explain: '**True.** The North Pole leans away from the Sun, so everywhere inside the Arctic Circle stays dark all day.'
+      }
+    }
+  }
+});

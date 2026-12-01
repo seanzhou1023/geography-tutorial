@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Geography Basics</title>
+  <meta name="description" content="An interactive, bilingual (English / 中文) geography tutorial for absolute beginners. Learn how Earth moves around the Sun with animated 3D diagrams, hands-on practice and quizzes.">
+  <meta name="theme-color" content="#0d7f8c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d7f8c'/%3E%3Cg fill='none' stroke='white' stroke-width='3.5'%3E%3Ccircle cx='32' cy='32' r='20'/%3E%3Cellipse cx='32' cy='32' rx='9' ry='20'/%3E%3Cpath d='M12 32h40M15 22h34M15 42h34'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="ui.skip">Skip to content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M3.5 12h17M5 7.6h14M5 16.4h14"/></svg>
+      </span>
+      <span class="brand-name" data-i18n="ui.appName">Geography Basics</span>
+    </a>
+    <nav class="crumbs" id="crumbs" aria-label="breadcrumb"></nav>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false" data-i18n-attr="title:ui.sound,aria-label:ui.sound">
+        <span class="when-on" aria-hidden="true">🔊</span><span class="when-off" aria-hidden="true">🔇</span>
+      </button>
+      <div class="lang-switch" id="langSwitch" role="group" data-i18n-attr="aria-label:ui.language"></div>
+    </div>
+  </header>
+
+  <main id="main" class="app" tabindex="-1">
+    <div class="boot-msg">Loading…</div>
+  </main>
+
+  <noscript>
+    <p style="padding:2rem;text-align:center">This tutorial needs JavaScript. 本教程需要启用 JavaScript。</p>
+  </noscript>
+
+  <!--
+    Plain <script> tags (no ES modules, no build step) so the site works both on
+    GitHub Pages and when index.html is opened straight from disk (file://).
+    Lessons are lazy-loaded by js/app.js using the paths in lessons/catalog.js.
+  -->
+  <script src="js/core/util.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/i18n/ui.en.js"></script>
+  <script src="js/i18n/ui.zh.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/core/world.js"></script>
+  <script src="js/core/earth.js"></script>
+  <script src="js/ui/widgets.js"></script>
+  <script src="js/ui/lesson-view.js"></script>
+  <script src="js/ui/quiz.js"></script>
+  <script src="js/ui/home.js"></script>
+  <script src="lessons/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

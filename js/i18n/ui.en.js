@@ -1,0 +1,130 @@
+/* UI strings — English. Keys must mirror ui.zh.js. */
+GT.i18n.add('en', {
+  ui: {
+    appName: 'Geography Basics',
+    skip: 'Skip to content',
+    sound: 'Sound on / off',
+    language: 'Language',
+    home: 'Home',
+    chapter: 'Chapter {{n}}',
+    lesson: 'Lesson {{n}}',
+    prev: 'Back',
+    next: 'Next',
+    startQuiz: 'Take the quiz',
+    quiz: 'Quiz',
+    play: 'Play',
+    pause: 'Pause',
+    stop: 'Stop',
+    replay: 'Replay',
+    reset: 'Reset',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    tour: 'Guided tour',
+    prevStep: 'Prev step',
+    nextStep: 'Next step',
+    loading: 'Loading…',
+    loadError: 'Sorry — this lesson could not be loaded.',
+    notFound: 'Page not found.',
+    comingSoon: 'Coming soon',
+    correct: 'Correct!',
+    tryAgain: 'Not quite — try again.',
+    tapToFlip: 'Tap to flip'
+  },
+  dates: {
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    initials: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+    fmt: '{{m}} {{d}}',
+    // Dates commonly used in US textbooks (the real dates drift by a day or so each year).
+    anchors: { mar: [3, 20], jun: [6, 21], sep: [9, 22], dec: [12, 21] },
+    hm: '{{h}} h {{m}} min',
+    h: '{{h}} h'
+  },
+  home: {
+    title: 'Learn **geography** from zero',
+    lead: 'Short, animated lessons with diagrams you can spin, drag and tap. Understand how our planet works step by step, with no background needed. Every lesson ends with a quiz.',
+    start: 'Start Lesson {{code}}',
+    resume: 'Continue Lesson {{code}} (page {{n}})',
+    badges: ['🎬 Animated lessons', '🌍 Interactive 3D diagrams', '👆 Hands-on practice', '✅ A quiz after each lesson', '🌐 English / 中文'],
+    art: {
+      sun: 'Sun', jun: 'June solstice', sep: 'Sept. equinox', dec: 'Dec. solstice', mar: 'March equinox',
+      caption: '{{date}} · daylight at 40°N: {{hours}}'
+    },
+    whatTitle: 'What is geography?',
+    whatBody: 'Geography is the study of our planet — its lands, oceans and climates, and how people live on it. We start with how Earth moves around the Sun, because that motion shapes the days, seasons and climates everywhere.',
+    upcomingChapters: 'More chapters on the roadmap',
+    best: 'Best quiz score {{n}}%',
+    notStarted: 'Not started',
+    inProgress: 'In progress',
+    completed: 'Completed',
+    pages: '{{n}} pages + quiz',
+    howTitle: 'How each lesson works',
+    how: [
+      ['1 · Watch', 'Animated slides walk you through one idea at a time.'],
+      ['2 · Try it yourself', 'Spin the globe, drag the date, tap the diagram — every page has something to do.'],
+      ['3 · Check with a quiz', 'A short quiz at the end shows what you’ve mastered.']
+    ]
+  },
+  chapters: {
+    ch1: { title: 'Earth & the Globe', desc: 'What shape is Earth? Meet the globe, the poles, the Equator and the grid of latitude and longitude.' },
+    ch2: { title: 'Earth’s Motions', desc: 'Earth spins and travels around the Sun. See how these two motions create day and night, the seasons and time zones.' },
+    ch3: { title: 'Reading Maps', desc: 'Scale, direction, legends, contour lines and map projections.' },
+    ch4: { title: 'Weather & Climate', desc: 'Temperature, rain, global wind belts and the world’s climate types.' },
+    ch5: { title: 'Land & Water', desc: 'Continents and oceans, plate tectonics, landforms and the water cycle.' }
+  },
+  catalog: {
+    l1_1: { title: 'The Shape and Size of Earth', desc: 'How we know Earth is round, and just how big it is.' },
+    l1_2: { title: 'The Globe: Poles, Equator & Hemispheres', desc: 'Read a globe: the axis, the two poles, the Equator and the hemispheres.' },
+    l1_3: { title: 'Latitude', desc: 'Lines that circle the globe, and how we measure north and south in degrees.' },
+    l1_4: { title: 'Longitude & the Global Grid', desc: 'Lines from pole to pole, the Prime Meridian, and how to pinpoint any place.' },
+    l2_1: { title: 'Rotation: Day and Night', desc: 'Earth spins once a day — why the Sun rises in the east and sets in the west.' },
+    l2_2: { title: 'Revolution and the Tilted Axis', desc: 'A year-long trip around the Sun, on an axis tilted 23.5°.' },
+    l2_3: { title: 'Solstices & Equinoxes', desc: 'The four special days of the year: tilt, direct rays, daylight hours and the Sun’s path across the sky.' },
+    l2_4: { title: 'The Five Heat Zones', desc: 'How the tropics and polar circles divide Earth into hot, temperate and cold zones.' },
+    l2_5: { title: 'Time Zones and Local Time', desc: 'Why it is morning in one country while it is night in another.' },
+    l3_1: { title: 'Scale, Direction & Legend', desc: 'The three tools you need to read any map.' },
+    l3_2: { title: 'Contour Lines & Landforms', desc: 'See hills, valleys and cliffs in a flat map.' },
+    l3_3: { title: 'Map Projections', desc: 'Why every flat map of a round Earth stretches something.' },
+    l4_1: { title: 'Weather vs. Climate', desc: 'Today’s weather and a place’s long-term climate.' },
+    l4_2: { title: 'Temperature & Rainfall', desc: 'Read climate charts and compare places.' },
+    l4_3: { title: 'Pressure Belts & Global Winds', desc: 'How uneven sunshine drives the world’s winds.' },
+    l4_4: { title: 'World Climate Types', desc: 'From rainforests to deserts to tundra.' },
+    l5_1: { title: 'Continents & Oceans', desc: 'The seven continents and five oceans.' },
+    l5_2: { title: 'Plate Tectonics', desc: 'Moving plates that build mountains and cause earthquakes.' },
+    l5_3: { title: 'Landforms', desc: 'Mountains, plateaus, plains, hills and basins.' },
+    l5_4: { title: 'The Water Cycle', desc: 'How water travels between the sea, the sky and the land.' }
+  },
+  quiz: {
+    title: 'Lesson {{n}} quiz',
+    intro: 'Let’s see what you remember! {{total}} quick questions.',
+    progress: 'Question {{n}} of {{total}}',
+    check: 'Check',
+    next: 'Next question',
+    finish: 'See my results',
+    correct: 'Correct!',
+    incorrect: 'Not quite',
+    types: {
+      choice: 'Choose one', multi: 'Choose all that apply', truefalse: 'True or false',
+      hotspot: 'Tap the diagram', watch: 'Watch', match: 'Match'
+    },
+    tf: ['True', 'False'],
+    watchPlay: 'Watch',
+    watchHint: 'Watch as many times as you like.',
+    hotspotHint: 'Tap the diagram, then press Check.',
+    matchHint: 'Tap an item on the left, then its partner on the right.',
+    multiHint: 'Select every correct answer, then press Check.',
+    resultsTitle: 'Quiz complete!',
+    score: '{{n}} of {{total}} correct',
+    msg: {
+      perfect: 'Perfect score! You’ve mastered solstices and equinoxes.',
+      great: 'Great job! Just a thing or two to review.',
+      ok: 'Good start! Review the lesson, then try again to lock it in.',
+      low: 'Keep going! Walk through the lesson once more — you’ll get it.'
+    },
+    best: 'Best score: {{n}}%',
+    newBest: 'New best score!',
+    retry: 'Try again',
+    review: 'Review the lesson',
+    home: 'Back to curriculum',
+    yourAnswers: 'Your answers'
+  }
+});
