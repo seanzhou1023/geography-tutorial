@@ -731,8 +731,9 @@
     var cx = narrow ? 246 : 412;
     if (!o.rays) cx = narrow ? 210 : 330;
     var ext = 1.2;
-    var H = Math.round(2 * R * ext + (narrow ? 40 : 44));
-    var cy = H / 2;
+    var extraTop = o.sunAngle ? (narrow ? 30 : 38) : 0;   // room for the axis–Sun angle above the North Pole
+    var H = Math.round(2 * R * ext + (narrow ? 40 : 44) + extraTop);
+    var cy = extraTop + (H - extraTop) / 2;
     var C = cam(o.elev);
     var sunDir = [-1, 0, 0];
 
@@ -889,6 +890,30 @@
         var spG = part(content, 'sp', names.sp || null);
         if (names.spShort) spG.appendChild(text(cx - ax * R * ext - ax * 14, cy - ay * R * ext - ay * 14 + 5, names.spShort, 'ge-pole-label', { 'text-anchor': 'middle' }));
         spG.appendChild(s('circle', { class: 'ge-pole back', cx: N(cx - ax * R), cy: N(cy - ay * R), r: 4 }));
+      }
+      // --- angle between the north end of the axis and the direction to the Sun
+      //     (< 90° → Northern Hemisphere tilted toward the Sun, = 90° → neither, > 90° → away)
+      if (o.sunAngle) {
+        var sg = part(content, 'sunangle', names.sunAngle || null, 'ge-sunangle-part');
+        var pq = [cx + ax * R, cy + ay * R];
+        var alen = Math.hypot(ax, ay) || 1;
+        var ux = ax / alen, uy = ay / alen;
+        var guide = R * 0.6, rr = R * 0.44;
+        var a1 = Math.atan2(uy, ux);           // axis direction on screen (points up)
+        var sweep = -Math.PI - a1;             // turn toward the Sun (screen left)
+        var wedge = 'M' + N(pq[0]) + ' ' + N(pq[1]);
+        for (var w = 0; w <= 24; w++) {
+          var aw = a1 + sweep * w / 24;
+          wedge += 'L' + N(pq[0] + Math.cos(aw) * rr) + ' ' + N(pq[1] + Math.sin(aw) * rr);
+        }
+        sg.appendChild(s('path', { class: 'ge-sunangle-wedge', d: wedge + 'Z' }));
+        sg.appendChild(s('line', { class: 'ge-guide', x1: N(pq[0]), y1: N(pq[1]), x2: N(pq[0] + ux * guide), y2: N(pq[1] + uy * guide) }));
+        sg.appendChild(s('line', { class: 'ge-guide sun', x1: N(pq[0]), y1: N(pq[1]), x2: N(pq[0] - guide), y2: N(pq[1]) }));
+        sg.appendChild(s('path', { class: 'ge-guide-head', d: arrowHead(pq[0] - guide - 2, pq[1], -1, 0, 9) }));
+        var am = a1 + sweep / 2;
+        var lx = pq[0] + Math.cos(am) * (rr + 24), ly = Math.max(16, pq[1] + Math.sin(am) * (rr + 14) + 5);
+        var deg = Math.round((90 - o.decl) * 2) / 2;
+        sg.appendChild(text(lx, ly, deg + '°', 'ge-sunangle-label', { 'text-anchor': 'middle' }));
       }
       if (o.tiltArc) {
         var tg = part(content, 'tilt', names.tilt || null);

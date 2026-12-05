@@ -298,7 +298,7 @@ code.sym {
 [data-part="sun"] { --pc: var(--c-sun); }
 [data-part="orbit"], [data-part="revolution"], [data-part="earth"] { --pc: var(--c-orbit); }
 [data-part="rotation"] { --pc: var(--c-rotation); }
-[data-part="axis"], [data-part="tilt"] { --pc: var(--c-axis); }
+[data-part="axis"], [data-part="tilt"], [data-part="sunangle"] { --pc: var(--c-axis); }
 [data-part="np"], [data-part="sp"] { --pc: var(--c-pole); }
 [data-part="jun"], [data-part="summer"], [data-part="high"] { --pc: var(--c-jun); }
 [data-part="dec"], [data-part="winter"], [data-part="low"] { --pc: var(--c-dec); }
@@ -447,6 +447,12 @@ code.sym {
 .ge .ge-vertical { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1.5; }
 .ge .ge-tilt-arc { fill: none; stroke: var(--c-axis); stroke-width: 2.5; }
 .ge .ge-tilt-label { font-size: 15px; font-weight: 800; fill: var(--c-axis); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.ge .ge-sunangle-wedge { fill: rgba(142, 92, 217, .18); stroke: var(--c-axis); stroke-width: 2; }
+.ge .ge-guide { stroke: var(--c-axis); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.ge .ge-guide.sun { stroke: var(--c-direct); }
+.ge .ge-guide-head { fill: var(--c-direct); }
+.ge .ge-sunangle-label { font-size: 15px; font-weight: 800; fill: var(--c-axis); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.ge.ge-narrow .ge-sunangle-label { font-size: 14px; }
 
 /* sky dome */
 .ge .ge-dome { stroke: #b8d4ee; stroke-width: 1.5; }

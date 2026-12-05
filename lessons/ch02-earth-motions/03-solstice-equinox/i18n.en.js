@@ -19,8 +19,9 @@ GT.i18n.add('en', {
       directRays: 'Direct rays', sunlight: 'Sunlight', daySide: 'Day', nightSide: 'Night',
       terminator: 'Day–night line', pick: 'Your latitude',
       date: 'Date', time: 'Time', sunrise: 'Sunrise', sunset: 'Sunset', daylight: 'Daylight',
-      noonHeight: 'Noon Sun height', lean: 'North Pole leans',
-      toward: 'Toward the Sun', away: 'Away from the Sun', neither: 'Neither (sideways)',
+      noonHeight: 'Noon Sun height', lean: 'Northern Hemisphere',
+      toward: 'Tilted toward the Sun', away: 'Tilted away from the Sun', neither: 'Neither toward nor away',
+      sunAngleHint: 'Purple angle: between the north end of the axis and the direction to the Sun. Less than 90° → the Northern Hemisphere is tilted toward the Sun; exactly 90° → neither; more than 90° → tilted away.',
       lat0: '0°', latN: '{{v}}°N', latS: '{{v}}°S',
       checkYourself: 'Check yourself',
       dirs: ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'],
@@ -53,12 +54,12 @@ GT.i18n.add('en', {
 
     // The rows of the worksheet chart, for each key day.
     facts: {
-      labels: { season: 'Season begins', date: 'Date', tilt: 'North Pole leans', daylight: 'Daylight (north)', rays: 'Direct rays', height: 'Sun’s path in the sky' },
+      labels: { season: 'Season begins', date: 'Date', tilt: 'Northern Hemisphere tilt', daylight: 'Daylight (north)', rays: 'Direct rays', height: 'Sun’s path in the sky' },
       jun: { season: 'Summer', date: 'Around June 21', tilt: 'Toward the Sun', daylight: 'Longest day of the year', rays: 'Tropic of Cancer (23.5°N)', height: 'Highest' },
       dec: { season: 'Winter', date: 'Around December 21', tilt: 'Away from the Sun', daylight: 'Shortest day of the year', rays: 'Tropic of Capricorn (23.5°S)', height: 'Lowest' },
-      equinox: { season: 'Spring (March) · Fall (September)', date: 'Around March 20 · September 22', tilt: 'Neither — sideways', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' },
-      mar: { season: 'Spring', date: 'Around March 20', tilt: 'Neither — sideways', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' },
-      sep: { season: 'Fall', date: 'Around September 22', tilt: 'Neither — sideways', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' }
+      equinox: { season: 'Spring (March) · Fall (September)', date: 'Around March 20 · September 22', tilt: 'Neither toward nor away', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' },
+      mar: { season: 'Spring', date: 'Around March 20', tilt: 'Neither toward nor away', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' },
+      sep: { season: 'Fall', date: 'Around September 22', tilt: 'Neither toward nor away', daylight: 'Equal day and night (12 h)', rays: 'Equator (0°)', height: 'Middle' }
     },
 
     slides: {
@@ -98,11 +99,12 @@ GT.i18n.add('en', {
         kicker: 'Get ready · 2',
         title: 'Earth is tilted',
         body: [
-          'Earth’s [[axis|axis]] is not straight up and down. It leans about **23.5°** — this lean is called Earth’s [[tilt|tilt]].',
-          'Here is the key idea: as Earth travels around the Sun, the axis **always points the same way in space**, toward the North Star ★. So:',
-          '- For part of the year, the North Pole leans **toward** the Sun.\n- Half a year later, it leans **away** from the Sun.\n- In between, it leans **neither** toward nor away — just sideways.',
-          'Drag Earth around its orbit and watch which way the North Pole leans. Then try **No tilt**.'
+          'Earth’s [[axis|axis]] is not straight up and down. It is tilted about **23.5°** — this is called Earth’s [[tilt|tilt]].',
+          'Here is the key idea: as Earth revolves around the Sun, the axis **always points the same way in space**, toward the North Star ★. So:',
+          '- For part of the year, the north end of the axis leans toward the Sun’s side: the [[nh|Northern Hemisphere]] is **tilted toward** the Sun.\n- Half a year later, Earth is on the other side of the Sun: the Northern Hemisphere is **tilted away** from the Sun (and the Southern Hemisphere is tilted toward it).\n- In between, **neither** hemisphere is tilted toward or away from the Sun.',
+          'Drag Earth around its orbit and watch when the Northern Hemisphere is tilted toward the Sun. Then try **No tilt**.'
         ],
+        note: 'Careful: “tilted toward the Sun” does **not** mean the axis points at the Sun. The axis always points at the North Star, so a line drawn along it never passes through the Sun. On the June solstice, the angle between the north end of the axis and the direction to the Sun is about 66.5° (90° − 23.5°). Whenever that angle is less than 90°, the Northern Hemisphere is tilted toward the Sun.',
         try: 'Drag the slider to move Earth',
         move: 'Move Earth along its orbit',
         tilted: 'Tilted 23.5°',
@@ -110,8 +112,8 @@ GT.i18n.add('en', {
         play: 'Orbit',
         starNote: 'Every axis points to the same star ★, no matter where Earth is.',
         noTiltNote: 'With no tilt, sunlight would hit Earth the same way all year — there would be no seasons!',
-        q: 'Half a year after the North Pole leans toward the Sun, which way does it lean?',
-        qOptions: ['Away from the Sun', 'Still toward the Sun', 'Straight up — no lean'],
+        q: 'Half a year after the Northern Hemisphere is tilted toward the Sun, how is it tilted?',
+        qOptions: ['Away from the Sun', 'Still toward the Sun', 'Not at all — the axis is straight up'],
         qRight: 'Right! The axis keeps pointing the same way, but now Earth is on the other side of the Sun.',
         qWrong: 'Look again: the axis keeps pointing at the North Star while Earth moves to the far side of the Sun.'
       },
@@ -160,7 +162,7 @@ GT.i18n.add('en', {
         title: 'Two solstices and two equinoxes',
         body: [
           'As Earth goes around the Sun, four days stand out. Their names come from the Northern Hemisphere:',
-          '- [[mar|Spring equinox]] (around March 20): the axis leans sideways — neither toward nor away from the Sun.\n- [[jun|Summer solstice]] (around June 21): the North Pole leans **most toward** the Sun.\n- [[sep|Fall equinox]] (around September 22): sideways again.\n- [[dec|Winter solstice]] (around December 21): the North Pole leans **most away** from the Sun.',
+          '- [[mar|Spring equinox]] (around March 20): neither hemisphere is tilted toward or away from the Sun; the direct rays hit the Equator.\n- [[jun|Summer solstice]] (around June 21): the Northern Hemisphere is tilted **most toward** the Sun; the direct rays hit the Tropic of Cancer.\n- [[sep|Fall equinox]] (around September 22): again, neither hemisphere is tilted toward the Sun.\n- [[dec|Winter solstice]] (around December 21): the Northern Hemisphere is tilted **most away** from the Sun; the direct rays hit the Tropic of Capricorn.',
           '*Solstice* comes from Latin for “the Sun stands still”. *Equinox* means “equal night”.'
         ],
         try: 'Take the tour, tap an Earth, or drag the date',
@@ -168,7 +170,7 @@ GT.i18n.add('en', {
         closeUp: 'Close-up of Earth on this date (sunlight from the left)',
         explored: 'Visited {{n}} / {{total}}',
         allDone: 'You visited all four special days! 🎉',
-        between: '{{date}}: the direct rays are at {{lat}}. The North Pole leans: {{lean}}.'
+        between: '{{date}}: the direct rays are at {{lat}}. Northern Hemisphere: {{lean}}.'
       },
 
       keyday: {
@@ -206,7 +208,7 @@ GT.i18n.add('en', {
         try: 'Tap the facts and the places',
         q: 'What is special about daylight in the north on the winter solstice?',
         qOptions: ['It is the shortest day of the year', 'It is the longest day of the year', 'Day and night are equal'],
-        qRight: 'Yes! The north leans away from the Sun, so its days are the shortest.',
+        qRight: 'Yes! The Northern Hemisphere is tilted away from the Sun, so its days are the shortest.',
         qWrong: 'Look at the daylight list: what happens to New York’s daylight on this day?'
       },
 
@@ -215,8 +217,8 @@ GT.i18n.add('en', {
         title: 'The two equinoxes',
         sub: 'Around March 20 (spring) and September 22 (fall)',
         body: [
-          '- The axis leans **sideways**: neither hemisphere is tilted toward the Sun.\n- The Sun’s [[direct|direct rays]] hit the [[equator|Equator]] (0°).\n- Day and night are **equal** — about **12 hours** each, almost everywhere on Earth.\n- The Sun’s path is at a **middle** height.\n- The March equinox starts **spring** in the north; the September equinox starts **fall**.',
-          'Seen from the Sun, both equinoxes look the same. The difference is where Earth is heading next: after March the North Pole starts leaning toward the Sun, after September it starts leaning away.'
+          '- **Neither** hemisphere is tilted toward or away from the Sun.\n- The Sun’s [[direct|direct rays]] hit the [[equator|Equator]] (0°).\n- Day and night are **equal** — about **12 hours** each, almost everywhere on Earth.\n- The Sun’s path is at a **middle** height.\n- The March equinox starts **spring** in the north; the September equinox starts **fall**.',
+          'Seen from the Sun, both equinoxes look the same. The difference is where Earth is heading next: after March the Northern Hemisphere starts tilting toward the Sun; after September it starts tilting away.'
         ],
         try: 'Tap the places — notice they all get 12 hours',
         q: 'On an equinox, how long is daylight in most places?',
@@ -246,14 +248,14 @@ GT.i18n.add('en', {
         kicker: 'Down under',
         title: 'Flip it for the Southern Hemisphere',
         body: [
-          'The [[sh|Southern Hemisphere]] always has the **opposite** season. When the North Pole leans toward the Sun, the South Pole leans away.',
+          'The [[sh|Southern Hemisphere]] always has the **opposite** season. When the Northern Hemisphere is tilted toward the Sun, the Southern Hemisphere is tilted away.',
           '- In **June**, New York starts summer while **Buenos Aires** (Argentina) starts winter.\n- In **December** it is the other way around. That is why people in Argentina and Australia celebrate New Year in summer!\n- The equinoxes swap too: March starts **fall** in the south, September starts **spring**.',
           'That is why scientists often say **June solstice** and **December solstice** instead of “summer” and “winter” solstice.'
         ],
         try: 'Switch between the four days',
         q: 'On the December solstice, which season begins in Buenos Aires?',
         qOptions: ['Summer', 'Winter', 'Spring', 'Fall'],
-        qRight: 'Yes! In December the Southern Hemisphere leans toward the Sun, so summer begins there.',
+        qRight: 'Yes! In December the Southern Hemisphere is tilted toward the Sun, so summer begins there.',
         qWrong: 'Remember: the south always has the opposite season of the north.'
       },
 
@@ -263,20 +265,20 @@ GT.i18n.add('en', {
         body: [
           'Worksheets often show Earth at four spots (A–D) around the Sun. For each spot, choose the **month**, the **event** and which way the **Northern Hemisphere** tilts.',
           'Tips:',
-          '- Find the **N** end of each axis. Leaning **toward** the Sun → summer solstice (June). Leaning **away** → winter solstice (December).\n- The other two spots lean **neither** way → equinoxes.\n- Follow the arrows: after June comes September (fall), after December comes March (spring).',
+          '- Find the **N** end of each axis. If it leans toward the Sun’s side, the Northern Hemisphere is **tilted toward** the Sun → summer solstice (June). If it leans away → **tilted away** → winter solstice (December).\n- At the other two spots, **neither** hemisphere is tilted toward the Sun → equinoxes.\n- Follow the arrows: after June comes September (fall), after December comes March (spring).',
           'Finished? Press **New diagram** to practice with the picture flipped.'
         ],
         try: 'Answer the questions for A, B, C and D',
         flip: 'New diagram',
         earthLabel: 'Earth {{l}}',
-        q: { month: 'Month', event: 'Event', tilt: 'Northern Hemisphere tilts' },
+        q: { month: 'Month', event: 'Event', tilt: 'Northern Hemisphere tilt' },
         months: { mar: 'March', jun: 'June', sep: 'September', dec: 'December' },
         tilts: { toward: 'Toward the Sun', away: 'Away from the Sun', neither: 'Neither' },
         right: 'Correct!',
         hints: {
           month: 'Summer solstice → June, winter solstice → December, spring equinox → March, fall equinox → September.',
-          event: 'Toward the Sun → summer solstice; away → winter solstice; sideways → an equinox. Follow the arrows to tell spring from fall.',
-          tilt: 'Look at the **N** end of the axis. Does it lean toward the Sun, away from it, or neither?'
+          event: 'Tilted toward the Sun → summer solstice; tilted away → winter solstice; neither → an equinox. Follow the arrows to tell spring from fall.',
+          tilt: 'Look at the **N** end of the axis. Does it lean toward the Sun’s side (tilted toward), away from it (tilted away), or neither?'
         },
         progress: 'Correct: {{n}} / {{total}}',
         done: 'Excellent! You can read an orbit diagram.',
@@ -334,7 +336,7 @@ GT.i18n.add('en', {
         cols: { jun: 'Summer solstice', dec: 'Winter solstice', equinox: 'Equinoxes' },
         ideasTitle: 'Remember',
         ideas: [
-          '**Solstice** = a pole leans *most* toward the Sun. **Equinox** = no lean, day = night.',
+          '**Solstice** = one hemisphere is tilted *most* toward the Sun. **Equinox** = neither hemisphere is tilted toward the Sun; day = night.',
           'Direct rays: **Cancer** in June, **Equator** in March & September, **Capricorn** in December.',
           'Seasons come from the **tilt**, not from Earth’s distance to the Sun.'
         ],
@@ -345,12 +347,12 @@ GT.i18n.add('en', {
     quiz: {
       q1: {
         prompt: 'This diagram is drawn the other way around. Which Earth shows the **summer solstice** for the Northern Hemisphere? Tap it.',
-        explain: 'Look for the spot where the **N** end of the axis leans **toward** the Sun. Here the axes lean to the left, so that happens on the **right** side of the orbit.'
+        explain: 'Look for the spot where the Northern Hemisphere is **tilted toward** the Sun (the **N** end of the axis leans toward the Sun’s side). Here the axes lean to the left, so that happens on the **right** side of the orbit.'
       },
       q2: {
         prompt: 'On the summer solstice, the Sun’s direct rays strike the…',
         options: ['Tropic of Cancer (23.5°N)', 'Equator (0°)', 'Tropic of Capricorn (23.5°S)', 'Arctic Circle (66.5°N)'],
-        explain: 'In June the Northern Hemisphere leans toward the Sun, so the direct rays reach their farthest north: the **Tropic of Cancer**.'
+        explain: 'In June the Northern Hemisphere is tilted toward the Sun, so the direct rays reach their farthest north: the **Tropic of Cancer**.'
       },
       q3: {
         prompt: 'We have summer because Earth is closest to the Sun then.',
@@ -373,7 +375,7 @@ GT.i18n.add('en', {
       },
       q7: {
         prompt: 'This globe shows Earth on a solstice, with sunlight coming from the left. Tap the line of latitude that gets the **direct rays**.',
-        explain: 'The direct ray hits Earth head-on. Here the North Pole leans **away** from the Sun, so the direct rays fall on the **Tropic of Capricorn** — this is the December solstice.'
+        explain: 'The direct ray hits Earth head-on. Here the Northern Hemisphere is tilted **away** from the Sun, so the direct rays fall on the **Tropic of Capricorn** — this is the December solstice.'
       },
       q8: {
         prompt: 'Match each Sun path with its day (as seen from New York).',
@@ -391,7 +393,7 @@ GT.i18n.add('en', {
           'Winter begins in the Northern Hemisphere',
           'The Sun is straight overhead at the Equator at noon'
         ],
-        explain: 'In June the north leans toward the Sun: the longest days, 24-hour daylight inside the Arctic Circle, and direct rays on the Tropic of Cancer — not the Equator.'
+        explain: 'In June the Northern Hemisphere is tilted toward the Sun: the longest days, 24-hour daylight inside the Arctic Circle, and direct rays on the Tropic of Cancer — not the Equator.'
       },
       q10: {
         prompt: 'In Sydney, Australia (Southern Hemisphere), which season begins on the December solstice?',
@@ -401,11 +403,11 @@ GT.i18n.add('en', {
       q11: {
         prompt: 'On the September equinox, the Northern Hemisphere is tilted…',
         options: ['Neither toward nor away from the Sun', 'Toward the Sun', 'Away from the Sun'],
-        explain: 'On both equinoxes the axis leans sideways, so neither hemisphere leans toward the Sun, and the direct rays fall on the Equator.'
+        explain: 'On both equinoxes neither hemisphere is tilted toward or away from the Sun, and the direct rays fall on the Equator.'
       },
       q12: {
         prompt: 'On the December solstice, places north of the Arctic Circle get 24 hours of darkness.',
-        explain: '**True.** The North Pole leans away from the Sun, so everywhere inside the Arctic Circle stays dark all day.'
+        explain: '**True.** The Northern Hemisphere is tilted away from the Sun, so everywhere inside the Arctic Circle stays dark all day.'
       }
     }
   }

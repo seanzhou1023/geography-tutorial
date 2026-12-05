@@ -536,7 +536,8 @@
       dp.panel.appendChild(legend);
 
       var cp = W.diagramPanel(stage, { title: '🔎 ' + tk('slides.four.closeUp') });
-      var gv = E.globe(cp.host, { decl: E.decl(st.f), names: globeNames(), spin: faceSpin(city().lon, 30), lines: LINE_IDS });
+      var gv = E.globe(cp.host, { decl: E.decl(st.f), names: globeNames(), spin: faceSpin(city().lon, 30), lines: LINE_IDS, sunAngle: true });
+      cp.panel.insertBefore(h('p', { class: 'hint' }, tk('words.sunAngleHint')), cp.tools);
       cp.panel.insertBefore(info, cp.tools);
 
       function paint() {
@@ -654,7 +655,7 @@
         var d = cfg.decl;
         var dp = W.diagramPanel(stage);
         var view = E.globe(dp.host, {
-          decl: d, names: globeNames(), spin: st.spin, lines: LINE_IDS, hemis: true, dayNight: true,
+          decl: d, names: globeNames(), spin: st.spin, lines: LINE_IDS, hemis: true, dayNight: true, sunAngle: true,
           pickLat: placeLat(PLACES[st.place]), pickLon: c.lon
         });
         var player = W.playToggle({
@@ -677,8 +678,9 @@
           factBox.appendChild(b);
         });
         dp.panel.appendChild(factBox);
+        dp.panel.appendChild(h('p', { class: 'hint' }, tk('words.sunAngleHint')));
         var activeFact = null;
-        var FOCUS = { tilt: ['axis', 'np'], rays: ['direct', cfg.line], daylight: ['lat'], height: ['direct', cfg.line], season: [cfg.hemi], date: [cfg.hemi] };
+        var FOCUS = { tilt: ['axis', 'np', 'sunangle', cfg.hemi], rays: ['direct', cfg.line], daylight: ['lat'], height: ['direct', cfg.line], season: [cfg.hemi], date: [cfg.hemi] };
         function pickFact(f) {
           activeFact = activeFact === f ? null : f;
           FACTS.forEach(function (x) { factEls[x].classList.toggle('on', x === activeFact); });
@@ -722,7 +724,7 @@
         paintPlace();
         L.dispose.add(player.stop);
         miniQ(stage, cfg.id);
-        var map = { tilt: ['axis', 'np'], daylight: ['lat'] };
+        var map = { tilt: ['axis', 'np', 'sunangle'], daylight: ['lat'] };
         return { onTerm: termHandler(view, map, null) };
       }
     };
