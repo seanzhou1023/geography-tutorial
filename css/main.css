@@ -401,6 +401,12 @@ code.sym {
 .ge.ge-narrow .ge-pos-sub { font-size: 12.5px; }
 .ge .ge-letter-bg { fill: var(--ink); }
 .ge .ge-letter { fill: #fff; font-weight: 800; font-size: 15px; }
+.ge .ge-earth-tag { pointer-events: none; }
+.ge .ge-earth-tag:not([data-part]) { --pc: var(--ink-2); }
+.ge .ge-earth-tag-bg { fill: var(--pc); stroke: #fff; stroke-width: 1.5; }
+.ge .ge-earth-tag path.ge-earth-tag-bg { stroke: none; }
+.ge .ge-earth-tag-text { fill: #fff; font-size: 14px; font-weight: 800; }
+.ge.ge-narrow .ge-earth-tag-text { font-size: 13px; }
 .ge .ge-pos.is-focus .ge-hit, .ge .ge-moving.is-focus .ge-hit {
   fill: color-mix(in srgb, var(--pc) 16%, transparent); stroke: var(--pc); stroke-width: 2.5; stroke-dasharray: 5 4;
 }

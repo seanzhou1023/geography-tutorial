@@ -21,6 +21,7 @@ GT.i18n.add('en', {
       date: 'Date', time: 'Time', sunrise: 'Sunrise', sunset: 'Sunset', daylight: 'Daylight',
       noonHeight: 'Noon Sun height', lean: 'Northern Hemisphere',
       toward: 'Tilted toward the Sun', away: 'Tilted away from the Sun', neither: 'Neither toward nor away',
+      tag: { toward: 'Northern Hemisphere tilted toward the Sun', away: 'Northern Hemisphere tilted away from the Sun', neither: 'Neither hemisphere tilted toward the Sun', noTilt: 'No tilt' },
       sunAngleHint: 'Purple angle: between the north end of the axis and the direction to the Sun. Less than 90° → the Northern Hemisphere is tilted toward the Sun; exactly 90° → neither; more than 90° → tilted away.',
       lat0: '0°', latN: '{{v}}°N', latS: '{{v}}°S',
       checkYourself: 'Check yourself',

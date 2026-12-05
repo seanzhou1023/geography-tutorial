@@ -687,7 +687,32 @@
       else if (moving.parentNode !== layer) layer.appendChild(moving);
       util.clear(moving);
       drawEarth(moving, o.f);
+      if (o.earthTag) {
+        var tag = o.earthTag(o.f);
+        if (tag) drawTag(moving, p, tag);
+      }
       view.afterDraw();
+    }
+
+    /** Pill label under the moving Earth (text + concept colour), e.g. "tilted toward the Sun". */
+    function drawTag(g, p, tag) {
+      var fs = narrow ? 13 : 14;
+      var est = 0;
+      for (var i = 0; i < tag.text.length; i++) est += tag.text.charCodeAt(i) > 0x2e80 ? fs * 1.02 : fs * 0.56;
+      var w = est + 22, hh = fs + 12;
+      var x = clamp(p.x, w / 2 + 6, W - w / 2 - 6);
+      var top = p.y + re + 12;
+      // Below the Earth unless that runs off the bottom or covers the Sun; then above it.
+      var sunR = rs * 1.45;
+      var nx = clamp(cx, x - w / 2, x + w / 2), ny = clamp(cy, top, top + hh);
+      if (top + hh > H - 2 || Math.hypot(nx - cx, ny - cy) < sunR) top = p.y - re - 12 - hh;
+      var below = top > p.y;
+      var tg = s('g', { class: 'ge-earth-tag', 'data-part': tag.part || null });
+      var ty = below ? top : top + hh;
+      tg.appendChild(s('path', { class: 'ge-earth-tag-bg', d: 'M' + N(p.x - 6) + ' ' + N(ty) + 'L' + N(p.x) + ' ' + N(below ? ty - 6 : ty + 6) + 'L' + N(p.x + 6) + ' ' + N(ty) + 'Z' }));
+      tg.appendChild(s('rect', { class: 'ge-earth-tag-bg', x: N(x - w / 2), y: N(top), width: N(w), height: hh, rx: hh / 2 }));
+      tg.appendChild(text(x, top + hh / 2 + fs * 0.36, tag.text, 'ge-earth-tag-text', { 'text-anchor': 'middle' }));
+      g.appendChild(tg);
     }
 
     drawStatic();

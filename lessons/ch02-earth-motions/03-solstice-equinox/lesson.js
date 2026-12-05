@@ -251,7 +251,13 @@
       if (st.tilt === undefined) st.tilt = TILT;
       var dp = W.diagramPanel(stage);
       var view = E.orbit(dp.host, {
-        positions: E.KEY_ORDER, labels: false, ghost: true, f: st.f, northStar: true, tilt: st.tilt, names: orbitNames()
+        positions: E.KEY_ORDER, labels: false, ghost: true, f: st.f, northStar: true, tilt: st.tilt, names: orbitNames(),
+        // Label riding under the moving Earth: "Northern Hemisphere tilted toward the Sun", etc.
+        earthTag: function (f) {
+          if (!st.tilt) return { text: tk('words.tag.noTilt'), part: null };
+          var s = E.tiltState(E.decl(f, st.tilt));
+          return { text: tk('words.tag.' + s), part: LEAN_PART[s] };
+        }
       });
       var leanR = W.readout(tk('words.lean'));
       var dateR = W.readout(tk('words.date'));

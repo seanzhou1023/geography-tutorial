@@ -17,6 +17,7 @@ GT.i18n.add('zh', {
       date: '日期', time: '时间', sunrise: '日出', sunset: '日落', daylight: '昼长',
       noonHeight: '正午太阳高度', lean: '北半球',
       toward: '倾向太阳', away: '背离太阳', neither: '既不倾向也不背离太阳',
+      tag: { toward: '北半球倾向太阳', away: '北半球背离太阳', neither: '南北半球都不倾向太阳', noTilt: '地轴不倾斜' },
       sunAngleHint: '紫色角：地轴北端与“指向太阳的方向”之间的夹角。小于 90° 时北半球倾向太阳，等于 90° 时南北半球都不倾向太阳，大于 90° 时北半球背离太阳。',
       lat0: '0°', latN: '北纬 {{v}}°', latS: '南纬 {{v}}°',
       checkYourself: '小测一下',
