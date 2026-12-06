@@ -3,9 +3,9 @@
  * lazy loading of lessons.
  *
  * Routes:  #/                   home (chapters & lessons)
- *          #/lesson/2-3         chapter 2, lesson 3 (resumes where you left off)
- *          #/lesson/2-3/4       chapter 2, lesson 3, page 4
- *          #/lesson/2-3/quiz    chapter 2, lesson 3 quiz
+ *          #/lesson/3-3         chapter 3, lesson 3 (resumes where you left off)
+ *          #/lesson/3-3/4       chapter 3, lesson 3, page 4
+ *          #/lesson/3-3/quiz    chapter 3, lesson 3 quiz
  */
 (function () {
   'use strict';

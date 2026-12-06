@@ -1,5 +1,5 @@
 /*
- * Lesson 2.3 texts — English.
+ * Lesson 3.3 texts — English.
  * Markup: **bold**, *italic*, `pill`, [[part|coloured term]] (part = jun, dec, mar, sep,
  * equinox, solstice, cancer, capricorn, equator, arctic, antarctic, nh, sh, axis, tilt,
  * np, sp, orbit, rotation, revolution, direct, slanted, high, mid, low, latitude),
@@ -8,7 +8,7 @@
  * mini-question is the correct one; quiz answers are given by index).
  */
 GT.i18n.add('en', {
-  l2_3: {
+  l3_3: {
     // Example places used throughout the lesson (each language picks familiar cities).
     // Latitudes are rounded to 40°N so the numbers match the text (73° / 50° / 27°).
     city: { name: 'New York', lat: 40, lon: -74 },
@@ -17,7 +17,7 @@ GT.i18n.add('en', {
     words: {
       sun: 'Sun', earth: 'Earth', n: 'N', s: 'S', np: 'North Pole', sp: 'South Pole', axis: 'Axis',
       directRays: 'Direct rays', sunlight: 'Sunlight', daySide: 'Day', nightSide: 'Night',
-      terminator: 'Day–night line', pick: 'Your latitude',
+      terminator: 'Circle of illumination', pick: 'Your latitude',
       date: 'Date', time: 'Time', sunrise: 'Sunrise', sunset: 'Sunset', daylight: 'Daylight',
       noonHeight: 'Noon Sun height', lean: 'Northern Hemisphere',
       toward: 'Tilted toward the Sun', away: 'Tilted away from the Sun', neither: 'Neither toward nor away',
@@ -65,7 +65,7 @@ GT.i18n.add('en', {
 
     slides: {
       intro: {
-        kicker: 'Lesson 2.3 · Welcome',
+        kicker: 'Lesson 3.3 · Welcome',
         title: 'Why are summer days so long?',
         body: [
           'In **New York**, the Sun shines for almost **15 hours** on a day in late June — but only about **9 hours** in late December. Why does daylight change so much?',
@@ -83,7 +83,7 @@ GT.i18n.add('en', {
         title: 'Earth spins and Earth orbits',
         body: [
           'Earth moves in two ways at the same time:',
-          '- **Spin:** Earth turns around an imaginary line called its [[axis|axis]], which runs through the [[np|North Pole]] and the [[sp|South Pole]]. One full turn takes **1 day** (24 hours). The side facing the Sun has day; the other side has night. This is called [[rotation|rotation]].\n- **Orbit:** at the same time, Earth travels around the Sun along a path called its [[orbit|orbit]]. One full trip takes **1 year** (about 365¼ days). This is called [[revolution|revolution]].',
+          '- **Spin:** Earth turns around an imaginary line called its [[axis|axis]], which runs through the [[np|North Pole]] and the [[sp|South Pole]]. One full turn takes **1 day** (24 hours). The side facing the Sun has day; the other side has night. The line between them is the **circle of illumination**. This is called [[rotation|rotation]].\n- **Orbit:** at the same time, Earth travels around the Sun along a path called its [[orbit|orbit]]. One full trip takes **1 year** (about 365¼ days). This is called [[revolution|revolution]].',
           'Switch between the two motions and watch.'
         ],
         try: 'Switch between Spin and Orbit',
@@ -100,7 +100,7 @@ GT.i18n.add('en', {
         kicker: 'Get ready · 2',
         title: 'Earth is tilted',
         body: [
-          'Earth’s [[axis|axis]] is not straight up and down. It is tilted about **23.5°** — this is called Earth’s [[tilt|tilt]].',
+          'Earth’s [[axis|axis]] is not straight up and down. It is tilted about **23.5°** — this is called Earth’s [[tilt|tilt]], or its **axial tilt** (scientists also say **obliquity**).',
           'Here is the key idea: as Earth revolves around the Sun, the axis **always points the same way in space**, toward the North Star ★. So:',
           '- For part of the year, the north end of the axis leans toward the Sun’s side: the [[nh|Northern Hemisphere]] is **tilted toward** the Sun.\n- Half a year later, Earth is on the other side of the Sun: the Northern Hemisphere is **tilted away** from the Sun (and the Southern Hemisphere is tilted toward it).\n- In between, **neither** hemisphere is tilted toward or away from the Sun.',
           'Drag Earth around its orbit and watch when the Northern Hemisphere is tilted toward the Sun. Then try **No tilt**.'
@@ -195,7 +195,7 @@ GT.i18n.add('en', {
         body: [
           'As Earth goes around the Sun, four days stand out. Their names come from the Northern Hemisphere:',
           '- [[mar|Spring equinox]] (around March 20): neither hemisphere is tilted toward or away from the Sun; the direct rays hit the Equator.\n- [[jun|Summer solstice]] (around June 21): the Northern Hemisphere is tilted **most toward** the Sun; the direct rays hit the Tropic of Cancer.\n- [[sep|Fall equinox]] (around September 22): again, neither hemisphere is tilted toward the Sun.\n- [[dec|Winter solstice]] (around December 21): the Northern Hemisphere is tilted **most away** from the Sun; the direct rays hit the Tropic of Capricorn.',
-          '*Solstice* comes from Latin for “the Sun stands still”. *Equinox* means “equal night”.'
+          '*Solstice* comes from Latin *sol* (Sun) + *sistere* (to stand still): around a solstice the Sun’s noon height seems to stop changing. *Equinox* comes from *aequus* (equal) + *nox* (night).'
         ],
         try: 'Take the tour, tap an Earth, or drag the date',
         note: 'The exact dates move by a day or so from year to year, so some books write March 21 or September 23.',
@@ -256,6 +256,7 @@ GT.i18n.add('en', {
           'Seen from the Sun, both equinoxes look the same. The difference is where Earth is heading next: after March the Northern Hemisphere starts tilting toward the Sun; after September it starts tilting away.'
         ],
         try: 'Tap the places — notice they all get 12 hours',
+        note: 'Measured carefully, equinox daylight is a little more than 12 hours: about **12 h 6½ min** at the Equator, **12 h 8 min** at 30° and **12 h 16 min** at 60°. Sunrise and sunset are timed by the *top edge* of the Sun, and the air bends sunlight, so we see the Sun a few minutes before it really rises and after it sets.',
         q: 'On an equinox, how long is daylight in most places?',
         qOptions: ['About 12 hours', 'About 24 hours', 'About 6 hours'],
         qRight: 'Exactly — “equinox” means “equal night”.',
@@ -277,6 +278,40 @@ GT.i18n.add('en', {
         qOptions: ['Winter solstice', 'Summer solstice', 'Equinox'],
         qRight: 'Right! The lower the Sun, the longer the shadow — and the winter Sun is the lowest.',
         qWrong: 'Hint: a low Sun makes a long shadow. On which day is the Sun lowest?'
+      },
+
+      apsis: {
+        kicker: 'Myth buster',
+        title: 'Closest to the Sun in January?!',
+        body: [
+          'Earth’s orbit is not a perfect circle — it is a slightly stretched circle called an **ellipse**. So Earth’s distance from the Sun changes a little during the year:',
+          '- **Perihelion** — the point closest to the Sun (about 147 million km). It always happens in **early January**, about two weeks after the December solstice.\n- **Aphelion** — the point farthest from the Sun (about 152 million km). It always happens in **early July**, about two weeks after the June solstice.',
+          'Notice: the Northern Hemisphere has **winter** when Earth is closest to the Sun! The distance changes by only about 3% — far too little to cause the seasons. The **tilt** is what matters.'
+        ],
+        try: 'Play a year, then switch to True shape',
+        aria: 'Earth’s elliptical orbit with perihelion and aphelion',
+        peri: 'Perihelion — closest',
+        periSub: 'early January · ~147 million km',
+        aph: 'Aphelion — farthest',
+        aphSub: 'early July · ~152 million km',
+        trueNote: 'True shape: Earth’s orbit is almost a perfect circle.',
+        exNote: 'Stretched so you can see the difference (not to scale).',
+        distance: 'Distance to the Sun',
+        season: 'Season in the north',
+        km: '{{m}} million km',
+        exaggerated: 'Stretched (easier to see)',
+        trueShape: 'True shape',
+        play: 'Play a year',
+        cardsTitle: 'Word origins (Ancient Greek)',
+        cards: [
+          { tag: 'helios', front: '**helios**', back: '**Sun** — as in *heliocentric* (Sun-centered).' },
+          { tag: 'peri', front: '**peri-**', back: '**near, close** — *perihelion* = closest to the Sun.' },
+          { tag: 'apo', front: '**apo-**', back: '**away, far** — *aphelion* = farthest from the Sun.' }
+        ],
+        q: 'When is Earth closest to the Sun?',
+        qOptions: ['Early January (perihelion)', 'Early July (aphelion)', 'On the June solstice'],
+        qRight: 'Right — and that is winter in the north, so distance cannot cause the seasons!',
+        qWrong: 'Look at the diagram: where is the perihelion, and which month is it?'
       },
 
       south: {
@@ -443,6 +478,11 @@ GT.i18n.add('en', {
       q12: {
         prompt: 'On the December solstice, places north of the Arctic Circle get 24 hours of darkness.',
         explain: '**True.** The Northern Hemisphere is tilted away from the Sun, so everywhere inside the Arctic Circle stays dark all day.'
+      },
+      q13: {
+        prompt: 'Earth is closest to the Sun at **perihelion**. When does that happen?',
+        options: ['Early January', 'Early July', 'Around June 21', 'Around December 21'],
+        explain: 'Perihelion is in **early January** — winter in the Northern Hemisphere. Aphelion (farthest) is in early July.'
       }
     }
   }

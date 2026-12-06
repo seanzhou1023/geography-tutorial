@@ -23,6 +23,7 @@ Everything hangs off `window.GT`:
 | `GT.i18n`, `GT.t` | `js/core/i18n.js` | dictionaries, `t(key, params)`, `setLang()`, `onChange()` |
 | `GT.audio` | `js/core/audio.js` | `sfx('tap' \| 'correct' \| 'wrong' \| 'done' \| 'chime')`; silent until the first user gesture |
 | `GT.Earth` | `js/core/earth.js` | astronomy maths + SVG views (below) |
+| `GT.Cosmos` | `js/core/cosmos.js` | solar-system views for the Universe chapter (§3b) |
 | `GT.W` | `js/ui/widgets.js` | UI building blocks |
 | `GT.LessonView`, `GT.QuizView`, `GT.HomeView` | `js/ui/*.js` | views |
 
@@ -46,6 +47,8 @@ chips, read-outs, tables):
 | `--c-sun` / `--c-direct` | `#f59e0b` / `#f08c00` | the Sun, direct rays |
 | `--c-orbit`, `--c-rotation` | `#ef8a17`, `#d6457a` | revolution, rotation |
 | `--c-nh`, `--c-sh` | `#b45309`, `#0f766e` | hemispheres |
+| `geo` / `helio` parts | `#c47f00` / `#0d7f8c` | geocentric vs heliocentric theory (lesson 1.2) |
+| `church`, `newton` parts | `#8e5cd9`, `#1e9e5a` | Church & trial, after Galileo (timeline categories) |
 
 The colour pairs are deliberate: the Tropic of Cancer and the June solstice share a colour
 because the direct rays sit on that line in June. The same holds for Capricorn and
@@ -86,9 +89,12 @@ v.replay(), v.destroy()
 
 - All views use a small orthographic 3D camera. The globe projects real coastlines
   (`GT.WORLD`); parts hidden behind the globe are folded onto its outline.
-- The globe always has the Sun on the **left**, with the axis tilted toward the Sun by
+- By default the globe has the Sun on the **left**, with the axis tilted toward the Sun by
   `decl`. The direct ray therefore always hits the leftmost point, which sits on the
   latitude `decl`.
+- `frame: 'earth'` keeps the axis upright and turns the sunlight instead, so learners see
+  the direct-ray point move between the tropics while the axis stays put. `directLat`
+  marks the direct-ray latitude.
 - The sky camera stands **south** of the observer, so east is on the right. This keeps
   the noon heights of the three Sun paths clearly separated.
 - On screens narrower than 640 px, views switch to a narrower viewBox. `app.js`
@@ -96,7 +102,26 @@ v.replay(), v.destroy()
 - Clickable parts carry `data-label` (used for `aria-label`). Thin lines get wide,
   invisible `path.ge-hit` strokes so they are easy to tap.
 
-## 4. Lesson pattern (as used by Lesson 2.3)
+### 3b. `GT.Cosmos` views
+
+Simplified, not-to-scale solar-system views (circular coplanar orbits; Mars's orbital
+tilt exaggerated so the retrograde loop opens up). Time `t` is in years, with Mars at
+opposition at `t = 0`.
+
+```js
+var v = C.models(host,   { mode: 'geo'|'helio', t, names, labels });   // v.setTime(t), v.setMode(m)
+var v = C.sky(host,      { t0, t1, t, names, ghost, marks });          // Mars vs the stars; v.isRetro()
+var v = C.overtake(host, { t0, t1, t, step, names });                  // Earth passes Mars, sight lines
+var v = C.epicycle(host, { t, names, showSun, trailYears });           // v.clearTrail()
+var v = C.jupiter(host,  { day, names });                              // Galilean moons; v.setTime(day)
+v.parts(names), v.focus(names), v.clearFocus(), v.onPartClick(fn), v.range, v.destroy()
+```
+
+- `overtake` places Mars on the star strip by its **direction** from Earth (the stars are
+  effectively infinitely far away). Intersecting the sight line with a nearby strip would
+  hide the loop.
+
+## 4. Lesson pattern (as used by Lesson 3.3)
 
 1. **Hook**: an animated artefact (the orbit), playing on its own.
 2. **Prep bridges** for every prerequisite: rotation/revolution, tilt, latitude lines,

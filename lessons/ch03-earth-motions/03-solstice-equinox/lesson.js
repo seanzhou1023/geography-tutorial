@@ -1,8 +1,8 @@
 /*
- * Lesson 2.3 — Solstices & Equinoxes (二分二至)
+ * Lesson 3.3 — Solstices & Equinoxes (二分二至)
  *
- * 15 slides + a 12-question quiz. All text lives in i18n.<lang>.js
- * (keys under "l2_3."); this file only contains structure and interactions.
+ * 16 slides + a 13-question quiz. All text lives in i18n.<lang>.js
+ * (keys under "l3_3."); this file only contains structure and interactions.
  *
  *  1 intro       hook: a year in 20 seconds, daylight in your city
  *  2 motions     prep: spin (1 day) vs orbit (1 year)
@@ -16,9 +16,10 @@
  * 10 equinox     the two equinoxes up close
  * 11 sky         the Sun's path across the sky (high / middle / low)
  * 12 south       opposite seasons in the Southern Hemisphere
- * 13 orbit       worksheet practice: read an orbit diagram (A–D)
- * 14 organizer   worksheet practice: fill in the chart (word bank)
- * 15 summary     cheat sheet + quiz CTA
+ * 13 apsis       perihelion (January) & aphelion (July): distance is not the reason
+ * 14 orbit       worksheet practice: read an orbit diagram (A–D)
+ * 15 organizer   worksheet practice: fill in the chart (word bank)
+ * 16 summary     cheat sheet + quiz CTA
  */
 (function () {
   'use strict';
@@ -31,7 +32,7 @@
   var D = E.dates;
   var A = GT.audio;
   var t = GT.t;
-  var K = 'l2_3';
+  var K = 'l3_3';
   var TILT = E.TILT;
   var LINE_IDS = ['arctic', 'cancer', 'equator', 'capricorn', 'antarctic'];
   var LEAN_PART = { toward: 'jun', away: 'dec', neither: 'equinox' };
@@ -1141,7 +1142,120 @@
     }
   });
 
-  /* 12 — Worksheet practice: read an orbit diagram -------------------------------------- */
+  /* 13 — Perihelion & aphelion: closest in January, farthest in July --------------------- */
+  var PERI_DOY = 3;     // perihelion ~ January 3, aphelion ~ July 4
+  function orbitDistance(doy) {
+    var e = 0.0167, a = 149.6;
+    var M = 2 * Math.PI * ((((doy - PERI_DOY) % 365) + 365) % 365) / 365;
+    var E = M;
+    for (var i = 0; i < 6; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    return a * (1 - e * Math.cos(E));
+  }
+  function apsisDemo(host) {
+    var nar = window.innerWidth < 640;
+    var Wd = nar ? 460 : 800, Hd = nar ? 380 : 400;
+    var svg = S('svg', { class: 'apsis-svg', viewBox: '0 0 ' + Wd + ' ' + Hd, role: 'img', 'aria-label': tk('slides.apsis.aria') });
+    var g = S('g');
+    svg.appendChild(g);
+    host.appendChild(svg);
+    function n1(v) { return Math.round(v * 10) / 10; }
+    function draw(st) {
+      util.clear(g);
+      var e = st.exaggerate ? 0.5 : 0.0167;
+      // fit the short axis to the height, so the true shape really looks like a circle
+      var B = Hd / 2 - 48, A = B / Math.sqrt(1 - e * e);
+      var ecx = Wd / 2 + A * e * 0.5, ecy = Hd / 2 + 4;
+      var fx = ecx - A * e;                                  // Sun at the left focus
+      g.appendChild(S('ellipse', { cx: n1(ecx), cy: n1(ecy), rx: n1(A), ry: n1(B), class: 'ap-orbit' }));
+      g.appendChild(S('circle', { cx: n1(fx), cy: n1(ecy), r: nar ? 20 : 26, class: 'ap-sun' }));
+      g.appendChild(S('text', { x: n1(fx), y: n1(ecy + 5), class: 'ap-sun-text', 'text-anchor': 'middle' }, tk('words.sun')));
+      // perihelion (left) and aphelion (right)
+      var pp = [ecx - A, ecy], ap = [ecx + A, ecy];
+      g.appendChild(S('line', { x1: n1(pp[0]), y1: n1(ecy), x2: n1(ap[0]), y2: n1(ecy), class: 'ap-axis' }));
+      [[pp, 'peri', 'start'], [ap, 'aph', 'end']].forEach(function (k) {
+        g.appendChild(S('circle', { cx: n1(k[0][0]), cy: n1(k[0][1]), r: 5, class: 'ap-mark ' + k[1] }));
+        // desktop: labels outside the orbit; mobile: above / below the point
+        var left = k[2] === 'start', anchor, lx, ly1, ly2;
+        if (nar) { anchor = left ? 'start' : 'end'; lx = k[0][0] + (left ? -4 : 4); ly1 = left ? ecy - 50 : ecy + 30; ly2 = ly1 + 17; }
+        else { anchor = left ? 'end' : 'start'; lx = k[0][0] + (left ? -12 : 12); ly1 = ecy - 4; ly2 = ecy + 16; }
+        g.appendChild(S('text', { x: n1(lx), y: n1(ly1), class: 'ap-label ' + k[1], 'text-anchor': anchor }, tk('slides.apsis.' + k[1])));
+        g.appendChild(S('text', { x: n1(lx), y: n1(ly2), class: 'ap-sub', 'text-anchor': anchor }, tk('slides.apsis.' + k[1] + 'Sub')));
+      });
+      // Earth at this date (Kepler: faster near the Sun)
+      var M = 2 * Math.PI * ((((st.doy - PERI_DOY) % 365) + 365) % 365) / 365;
+      var E = M;
+      for (var i = 0; i < 8; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      var ex = ecx - A * Math.cos(E), ey = ecy + B * Math.sin(E);
+      g.appendChild(S('line', { x1: n1(fx), y1: n1(ecy), x2: n1(ex), y2: n1(ey), class: 'ap-dist' }));
+      g.appendChild(S('circle', { cx: n1(ex), cy: n1(ey), r: nar ? 9 : 11, class: 'ap-earth' }));
+      var tx = ex, ty = ey + (ey > ecy ? 28 : -18);
+      if (Math.abs(ey - ecy) < 26) {          // near perihelion / aphelion: keep clear of their labels
+        var periSide = ex < ecx;
+        tx = ex + (periSide ? 34 : -34);
+        ty = (nar && !periSide) ? ecy - 22 : ecy + 32;
+      }
+      g.appendChild(S('text', { x: n1(tx), y: n1(ty), class: 'ap-earth-text', 'text-anchor': 'middle' }, tk('words.earth')));
+      g.appendChild(S('text', { x: 12, y: 20, class: 'ap-note', 'text-anchor': 'start' }, tk(st.exaggerate ? 'slides.apsis.exNote' : 'slides.apsis.trueNote')));
+    }
+    return { draw: draw };
+  }
+
+  slides.push({
+    id: 'apsis', part: 'orbit',
+    mount: function (stage, L) {
+      var st = L.state;
+      if (st.doy === undefined) st.doy = PERI_DOY;
+      if (st.exaggerate === undefined) st.exaggerate = true;
+      var panel = h('div', { class: 'panel paper' });
+      stage.appendChild(panel);
+      var demo = apsisDemo(panel);
+      var dateR = W.readout(tk('words.date'));
+      var distR = W.readout(tk('slides.apsis.distance'), 'orbit');
+      var seasonR = W.readout(tk('slides.apsis.season'));
+      var slider = W.slider({
+        label: tk('words.date'), min: 1, max: 365, value: st.doy,
+        format: function (v) { return D.fmt(v); }, ticks: t('dates.initials'),
+        onInput: function (v) { player.stop(); st.doy = v; paint(); }
+      });
+      var shapeSeg = W.segmented([
+        { value: true, label: tk('slides.apsis.exaggerated') },
+        { value: false, label: tk('slides.apsis.trueShape') }
+      ], st.exaggerate, function (v) { st.exaggerate = v; paint(); });
+      var player = W.playToggle({
+        label: tk('slides.apsis.play'), className: 'btn-primary',
+        start: function (done) {
+          return util.loop(function (dt) {
+            st.doy = st.doy + dt * 30;
+            if (st.doy > 365) st.doy -= 365;
+            slider.set(Math.round(st.doy));
+            paint();
+          }, done);
+        }
+      });
+      function paint() {
+        var doy = Math.max(1, Math.round(st.doy));
+        demo.draw({ doy: doy, exaggerate: st.exaggerate });
+        dateR.set(D.fmt(doy));
+        var d = orbitDistance(doy);
+        distR.set(tk('slides.apsis.km', { m: d.toFixed(1), y: (d / 100).toFixed(3) }));
+        var f = D.fOfDoy(doy);
+        var season = f < 0.25 ? 'spring' : f < 0.5 ? 'summer' : f < 0.75 ? 'fall' : 'winter';
+        seasonR.set(tk('words.seasonIcons.' + season) + ' ' + tk('words.seasons.' + season));
+      }
+      panel.appendChild(h('div', { class: 'panel-tools' }, player.el, shapeSeg.el));
+      panel.appendChild(slider.el);
+      panel.appendChild(h('div', { class: 'readouts' }, dateR.el, distR.el, seasonR.el));
+      paint();
+      L.dispose.add(player.stop);
+      stage.appendChild(h('div', { class: 'panel' },
+        h('h4', null, '🃏 ' + tk('slides.apsis.cardsTitle')),
+        W.flipCards(tk('slides.apsis.cards'), t('ui.tapToFlip'))));
+      miniQ(stage, 'apsis');
+      return {};
+    }
+  });
+
+  /* 14 — Worksheet practice: read an orbit diagram -------------------------------------- */
   var SPOTS = ['left', 'bottom', 'right', 'top'];   // letters A, B, C, D (like the worksheet)
   var LETTERS = ['A', 'B', 'C', 'D'];
   function spotEvent(spot, dir) {
@@ -1265,7 +1379,7 @@
     }
   });
 
-  /* 13 — Worksheet practice: fill in the chart (word bank) ------------------------------ */
+  /* 15 — Worksheet practice: fill in the chart (word bank) ------------------------------ */
   var ORG_ROWS = ['season', 'date', 'day', 'rays', 'sun'];
   var ORG_COLS = [{ id: 'jun', part: 'jun' }, { id: 'dec', part: 'dec' }, { id: 'eq', part: 'equinox' }];
   var ORG_ITEMS = [
@@ -1373,7 +1487,7 @@
     }
   });
 
-  /* 14 — Summary ---------------------------------------------------------------------- */
+  /* 16 — Summary ---------------------------------------------------------------------- */
   slides.push({
     id: 'summary',
     mount: function (stage, L) {
@@ -1466,8 +1580,9 @@
     { id: 'q9', type: 'multi', answers: [0, 1, 2] },
     { id: 'q10', type: 'choice', answer: 0 },
     { id: 'q11', type: 'choice', answer: 0 },
-    { id: 'q12', type: 'truefalse', answer: true }
+    { id: 'q12', type: 'truefalse', answer: true },
+    { id: 'q13', type: 'choice', answer: 0 }
   ];
 
-  GT.registerLesson({ id: '2-3', code: '2.3', chapter: 2, key: K, slides: slides, quiz: quiz });
+  GT.registerLesson({ id: '3-3', code: '3.3', chapter: 3, key: K, slides: slides, quiz: quiz });
 })();

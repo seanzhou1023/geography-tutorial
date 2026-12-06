@@ -659,6 +659,126 @@ input[type="range"] { width: 100%; accent-color: var(--primary); margin: 6px 0 2
 .sphere-svg .sp-dist-head { fill: var(--muted); }
 .sphere-svg .sp-dist-text { font-size: 13px; font-weight: 700; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
 
+/* perihelion & aphelion */
+.apsis-svg { width: 100%; height: auto; display: block; }
+.apsis-svg text { font-family: var(--display-font); }
+.apsis-svg .ap-orbit { fill: none; stroke: var(--c-orbit); stroke-width: 2.4; stroke-dasharray: 7 6; }
+.apsis-svg .ap-sun { fill: #ffd23f; stroke: #f0a30a; stroke-width: 1.5; }
+.apsis-svg .ap-sun-text { font-size: 13px; font-weight: 800; fill: #8a4b00; }
+.apsis-svg .ap-axis { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.apsis-svg .ap-mark { stroke: #fff; stroke-width: 1.5; }
+.apsis-svg .ap-mark.peri, .apsis-svg .ap-label.peri { fill: var(--c-jun); }
+.apsis-svg .ap-mark.aph, .apsis-svg .ap-label.aph { fill: var(--c-dec); }
+.apsis-svg .ap-label { font-size: 14px; font-weight: 800; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.apsis-svg .ap-sub { font-size: 12.5px; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.apsis-svg .ap-dist { stroke: var(--c-orbit); stroke-width: 1.6; }
+.apsis-svg .ap-earth { fill: #4f9fdc; stroke: #24507f; stroke-width: 1.5; }
+.apsis-svg .ap-earth-text { font-size: 13px; font-weight: 800; fill: #24507f; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.apsis-svg .ap-note { font-size: 12.5px; fill: var(--muted); }
+
+/* history-of-astronomy diagrams (cosmos.js) */
+.cz-wrap { position: relative; width: 100%; }
+.cz { width: 100%; height: auto; display: block; }
+.cz text { font-family: var(--display-font); }
+.cz .cz-star { fill: #fff; opacity: .85; }
+.cz-models .cz-star, .cz-epicycle .cz-star { fill: #b8a98f; }
+.cz .cz-night { fill: #0f1a38; }
+.cz .cz-orbit { fill: none; stroke: #c9bda9; stroke-width: 1.4; stroke-dasharray: 5 5; }
+.cz .cz-orbit.earth { stroke: #2f80ed; }
+.cz .cz-orbit.mars { stroke: #d6452f; }
+.cz .cz-orbit.deferent { stroke: #d6452f; stroke-dasharray: 6 5; }
+.cz .cz-orbit.sunpath { stroke: #f0a30a; stroke-dasharray: 3 5; }
+.cz .cz-sphere { fill: none; stroke: #b8a98f; stroke-width: 2; stroke-dasharray: 2 6; }
+.cz .cz-hit { fill: transparent; }
+.cz .cz-hit-ring { fill: none; stroke: transparent; stroke-width: 16; }
+.cz .cz-body { stroke: rgba(0, 0, 0, .25); stroke-width: 1; }
+.cz .cz-body.sun { stroke: #f0a30a; stroke-width: 1.5; }
+.cz .cz-sun-glow { fill: rgba(255, 210, 63, .35); }
+.cz .cz-ring { fill: none; stroke: #b08d4a; stroke-width: 2; }
+.cz .cz-label { font-size: 13px; font-weight: 800; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3.5px; }
+.cz.has-focus .cz-part:not(.is-focus) { opacity: .25; }
+.cz .cz-part { transition: opacity .3s; }
+.cz .cz-part.is-focus .cz-body { stroke: var(--ink); stroke-width: 3; }
+.cz-interactive .cz-part[data-label] { cursor: pointer; }
+.cz .cz-part.is-picked .cz-hit { fill: rgba(47, 128, 237, .18); stroke: #2f80ed; stroke-width: 2.5; }
+.cz .cz-part.is-right .cz-hit { fill: rgba(30, 158, 90, .2); stroke: var(--ok); stroke-width: 3; }
+.cz .cz-part.is-wrong .cz-hit { fill: rgba(214, 69, 69, .18); stroke: var(--bad); stroke-width: 3; }
+.cz .cz-trail { fill: none; stroke: #ff8a5b; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.cz .cz-trail.ghost { stroke: rgba(255, 138, 91, .25); stroke-dasharray: 3 4; }
+.cz-epicycle .cz-trail { stroke: #d6452f; opacity: .75; }
+.cz .cz-mark { fill: #ffd9c7; }
+.cz .cz-mark-text { font-size: 11px; font-weight: 700; fill: #ffd9c7; }
+.cz-overtake .cz-mark-text { fill: #ffd9c7; }
+.cz .cz-mars { fill: #ff6b4a; stroke: #fff; stroke-width: 1.5; }
+.cz .cz-mars-glow { fill: rgba(255, 107, 74, .25); }
+.cz .cz-mars-glow.retro { fill: rgba(255, 210, 63, .45); }
+.cz .cz-dir, .cz .cz-sky-title { font-size: 12.5px; font-weight: 700; fill: #c9d4f2; }
+.cz .cz-strip-label { font-size: 12px; font-weight: 700; fill: #c9d4f2; }
+.cz .cz-sight { stroke: #ff6b4a; stroke-width: 2; }
+.cz .cz-sight.old { stroke: rgba(214, 69, 47, .25); stroke-width: 1.2; }
+.cz .cz-step.earth { fill: #2f80ed; }
+.cz .cz-step.mars { fill: #d6452f; }
+.cz .cz-step-text { font-size: 10.5px; font-weight: 700; fill: var(--ink-2); }
+.cz .cz-epi { fill: none; stroke: #8e5cd9; stroke-width: 2; }
+.cz .cz-epi-center { fill: #8e5cd9; }
+.cz .cz-arm { stroke: #8e5cd9; stroke-width: 1.6; }
+.cz .cz-arm.deferent { stroke: #d6452f; stroke-dasharray: 4 3; }
+.cz .cz-note { font-size: 12.5px; font-weight: 700; fill: #d6452f; }
+.cz .cz-jup { fill: #e2b48a; stroke: #b07a52; stroke-width: 1.5; }
+.cz .cz-jup-band { stroke: #b07a52; stroke-width: 2; }
+.cz .cz-moon { fill: #fff; }
+.cz .cz-moon.hidden { opacity: 0; }
+.cz .cz-moon-text { font-size: 11.5px; font-weight: 700; fill: #c9d4f2; }
+
+/* history timeline */
+.timeline { position: relative; padding: 16px 4px 4px; }
+.tl-track { position: relative; height: 64px; margin: 6px 12px 0; }
+.tl-track::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 4px; border-radius: 2px; background: var(--bg-2); }
+.tl-gap { position: absolute; top: 24px; width: 18px; height: 16px; transform: translateX(-50%); background: var(--card); color: var(--muted); font-size: 12px; text-align: center; line-height: 16px; }
+.tl-dot {
+  position: absolute; top: 20px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; border: 3px solid var(--pc, var(--primary));
+  background: var(--card); padding: 0; transition: transform .15s, background .15s;
+}
+.tl-dot:hover { transform: scale(1.15); }
+.tl-dot.on { background: var(--pc, var(--primary)); transform: scale(1.2); }
+.tl-dot.seen::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--pc); }
+.tl-dot.on.seen::after { color: #fff; }
+.tl-year { position: absolute; top: 48px; transform: translateX(-50%); font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tl-year.up { top: 0; }
+[data-part="geo"] { --pc: #c47f00; }
+[data-part="helio"] { --pc: #0d7f8c; }
+[data-part="church"] { --pc: #8e5cd9; }
+[data-part="newton"] { --pc: #1e9e5a; }
+
+/* sorting game (two buckets) */
+.sort-buckets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.sort-bucket {
+  min-height: 150px; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--pc) 45%, white); padding: 10px;
+  background: color-mix(in srgb, var(--pc) 5%, white); text-align: left; display: flex; flex-direction: column; gap: 6px; align-items: stretch;
+}
+.sort-bucket.armed { border-style: solid; cursor: pointer; background: color-mix(in srgb, var(--pc) 10%, white); }
+.sort-bucket.wrong { animation: shake .4s ease; border-color: var(--bad); }
+.sort-bucket h5 { margin: 0 0 4px; font-size: 15px; color: var(--pc); }
+.sort-item { font-size: 13.5px; font-weight: 650; padding: 6px 9px; border-radius: 9px; background: var(--pc); color: #fff; animation: pop2 .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.compare-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.compare-table th, .compare-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.compare-table thead th[data-part] { background: var(--pc); color: #fff; font-weight: 800; }
+.compare-table thead th[data-part]:nth-child(2) { border-top-left-radius: 10px; }
+.compare-table thead th[data-part]:last-child { border-top-right-radius: 10px; }
+.compare-table tbody th { font-size: 12.5px; color: var(--muted); font-weight: 750; width: 22%; }
+.two-views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two-views h5 { margin: 0 0 6px; font-size: 13.5px; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .two-views { grid-template-columns: 1fr; }
+  .sort-buckets { grid-template-columns: 1fr; }
+  .compare-table { font-size: 12.5px; }
+  .tl-year { font-size: 10.5px; }
+  .tl-track { margin: 6px 8px 0; }
+  .tl-dot { top: 23px; width: 18px; height: 18px; margin-left: -9px; border-width: 2.5px; }
+  .tl-dot.seen::after { font-size: 9px; }
+  .tl-gap { width: 8px; font-size: 9px; letter-spacing: -1px; overflow: hidden; }
+}
+
 /* direct-ray latitude through the year */
 .decl-chart { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px 0; }
 .decl-svg { width: 100%; height: auto; display: block; cursor: pointer; }
