@@ -761,6 +761,10 @@
     var cy = extraTop + (H - extraTop) / 2;
     var C = cam(o.elev);
     var sunDir = [-1, 0, 0];
+    // frame 'sun' (default): the Sun is always to the left and the axis tilts toward it by `decl`.
+    // frame 'earth': the axis stays upright and fixed; the sunlight tilts so the direct rays hit `decl`
+    //   (the textbook way to show the direct rays moving between the tropics).
+    var earthFrame = o.frame === 'earth';
 
     var m = makeSvg('ge-globe' + (narrow ? ' ge-narrow' : ''), W, H, o.names.aria || '');
     var svg = m.svg;
@@ -772,31 +776,45 @@
     var view = baseView(svg, m.wrap, W, H);
     var last = {};
 
-    function axisVec() { var d = o.decl * D2R; return [-Math.sin(d), 0, Math.cos(d)]; }
+    function axisVec() { if (earthFrame) return [0, 0, 1]; var d = o.decl * D2R; return [-Math.sin(d), 0, Math.cos(d)]; }
+    function sunVec() { if (!earthFrame) return [-1, 0, 0]; var d = o.decl * D2R; return [-Math.cos(d), 0, Math.sin(d)]; }
     function P(p) { return proj(p, C, cx, cy, R); }
     function frontRuns(samples) { return runs(samples, function (p) { return dot(p, C.v) >= 0 ? 'f' : 'b'; }); }
 
     function draw() {
       util.clear(content);
+      sunDir = sunVec();
       var a = axisVec();
       var B = basis(a, sunDir, o.spin);
       last.B = B;
       var ax = dot(a, C.r), ay = -dot(a, C.u);
       var names = o.names || {};
+      // Screen direction toward the Sun (T) and the way the light travels (-T).
+      var tx = dot(sunDir, C.r), ty = -dot(sunDir, C.u), tl = Math.hypot(tx, ty) || 1;
+      tx /= tl; ty /= tl;
+      var px = -ty, py = tx;                 // across the beam
+      var x0 = narrow ? 8 : 26;
+      function rayFrom(e) { var L = (x0 - e[0]) / tx; return [e[0] + tx * L, e[1] + ty * L]; }
+      var ssp = P(sunDir);                   // the direct-ray (subsolar) point on screen
 
       // --- sunlight
       if (o.rays) {
         var raysG = part(content, 'rays', names.sunlight || null, null, 0);
-        var count = narrow ? 7 : 9, x0 = narrow ? 8 : 26;
-        raysG.appendChild(s('circle', { class: 'ge-sun-glow', cx: -40, cy: N(cy), r: R * 0.9, fill: D.glow }));
+        var count = narrow ? 7 : 9;
+        var topY = Infinity;
+        var g0 = rayFrom([cx - R * 0.6, cy]);
+        raysG.appendChild(s('circle', { class: 'ge-sun-glow', cx: N(g0[0] - 66), cy: N(g0[1]), r: R * 0.9, fill: D.glow }));
         for (var i = 0; i < count; i++) {
-          var dy = (i - (count - 1) / 2) / ((count - 1) / 2) * R * 0.86;
-          if (Math.abs(dy) < 1) continue;
-          var xe = cx - Math.sqrt(R * R - dy * dy) - 3;
-          raysG.appendChild(s('line', { class: 'ge-ray', x1: x0, y1: N(cy + dy), x2: N(xe - 8), y2: N(cy + dy) }));
-          raysG.appendChild(s('path', { class: 'ge-ray-head', d: arrowHead(xe, cy + dy, 1, 0, 10) }));
+          var off = (i - (count - 1) / 2) / ((count - 1) / 2) * R * 0.86;
+          if (Math.abs(off) < 1) continue;
+          var dd = Math.sqrt(R * R - off * off);
+          var e = [cx + px * off + tx * (dd + 3), cy + py * off + ty * (dd + 3)];
+          var st0 = rayFrom(e);
+          topY = Math.min(topY, st0[1]);
+          raysG.appendChild(s('line', { class: 'ge-ray', x1: N(st0[0]), y1: N(st0[1]), x2: N(e[0] + tx * 8), y2: N(e[1] + ty * 8) }));
+          raysG.appendChild(s('path', { class: 'ge-ray-head', d: arrowHead(e[0], e[1], -tx, -ty, 10) }));
         }
-        if (names.sunlight) raysG.appendChild(text(x0, cy - R * 0.86 - 14, names.sunlight, 'ge-sunlight-label'));
+        if (names.sunlight) raysG.appendChild(text(x0, Math.max(16, Math.min(topY, cy - R * 0.86) - 14), names.sunlight, 'ge-sunlight-label'));
       }
 
       // --- axis (behind)
@@ -857,10 +875,19 @@
         frontRuns(circleAround(sunDir, 96)).forEach(function (r) {
           if (r.cls === 'f') term.appendChild(s('path', { class: 'ge-term', d: pathOf(r.pts.map(P)) }));
         });
+        var termRot = 'rotate(' + N(Math.atan2(ty, tx) * R2D - 180) + ' ' + N(cx) + ' ' + N(cy) + ')';
         var nightG = part(content, 'night', names.nightSide || null, 'ge-side-part');
-        nightG.appendChild(s('path', { class: 'ge-side', d: 'M' + cx + ' ' + N(cy - R) + 'A' + R + ' ' + R + ' 0 0 1 ' + cx + ' ' + N(cy + R) + 'Z' }));
+        nightG.appendChild(s('path', { class: 'ge-side', transform: termRot, d: 'M' + cx + ' ' + N(cy - R) + 'A' + R + ' ' + R + ' 0 0 1 ' + cx + ' ' + N(cy + R) + 'Z' }));
         var dayG = part(content, 'day', names.daySide || null, 'ge-side-part');
-        dayG.appendChild(s('path', { class: 'ge-side', d: 'M' + cx + ' ' + N(cy - R) + 'A' + R + ' ' + R + ' 0 0 0 ' + cx + ' ' + N(cy + R) + 'Z' }));
+        dayG.appendChild(s('path', { class: 'ge-side', transform: termRot, d: 'M' + cx + ' ' + N(cy - R) + 'A' + R + ' ' + R + ' 0 0 0 ' + cx + ' ' + N(cy + R) + 'Z' }));
+      }
+
+      // --- the latitude line the direct rays fall on today (moves between the tropics)
+      if (o.directLat) {
+        var dl = part(content, 'directlat', names.directLat || null, 'ge-directlat-part');
+        frontRuns(latSamples(B, o.decl, 120)).forEach(function (r) {
+          if (r.cls === 'f') dl.appendChild(s('path', { class: 'ge-directlat', d: pathOf(r.pts.map(P)) }));
+        });
       }
 
       // --- special latitude lines: front halves + labels
@@ -925,7 +952,8 @@
         var ux = ax / alen, uy = ay / alen;
         var guide = R * 0.6, rr = R * 0.44;
         var a1 = Math.atan2(uy, ux);           // axis direction on screen (points up)
-        var sweep = -Math.PI - a1;             // turn toward the Sun (screen left)
+        var aSun = Math.atan2(ty, tx);         // direction toward the Sun on screen
+        var sweep = wrapPi(aSun - a1);
         var wedge = 'M' + N(pq[0]) + ' ' + N(pq[1]);
         for (var w = 0; w <= 24; w++) {
           var aw = a1 + sweep * w / 24;
@@ -933,14 +961,14 @@
         }
         sg.appendChild(s('path', { class: 'ge-sunangle-wedge', d: wedge + 'Z' }));
         sg.appendChild(s('line', { class: 'ge-guide', x1: N(pq[0]), y1: N(pq[1]), x2: N(pq[0] + ux * guide), y2: N(pq[1] + uy * guide) }));
-        sg.appendChild(s('line', { class: 'ge-guide sun', x1: N(pq[0]), y1: N(pq[1]), x2: N(pq[0] - guide), y2: N(pq[1]) }));
-        sg.appendChild(s('path', { class: 'ge-guide-head', d: arrowHead(pq[0] - guide - 2, pq[1], -1, 0, 9) }));
+        sg.appendChild(s('line', { class: 'ge-guide sun', x1: N(pq[0]), y1: N(pq[1]), x2: N(pq[0] + tx * guide), y2: N(pq[1] + ty * guide) }));
+        sg.appendChild(s('path', { class: 'ge-guide-head', d: arrowHead(pq[0] + tx * (guide + 2), pq[1] + ty * (guide + 2), tx, ty, 9) }));
         var am = a1 + sweep / 2;
         var lx = pq[0] + Math.cos(am) * (rr + 24), ly = Math.max(16, pq[1] + Math.sin(am) * (rr + 14) + 5);
         var deg = Math.round((90 - o.decl) * 2) / 2;
         sg.appendChild(text(lx, ly, deg + '°', 'ge-sunangle-label', { 'text-anchor': 'middle' }));
       }
-      if (o.tiltArc) {
+      if (o.tiltArc && !earthFrame) {
         var tg = part(content, 'tilt', names.tilt || null);
         var top = [cx, cy - R * ext];
         tg.appendChild(s('line', { class: 'ge-vertical', x1: cx, y1: N(cy - R * 0.2), x2: N(top[0]), y2: N(top[1]) }));
@@ -955,13 +983,15 @@
       // --- direct ray (hits the point facing the Sun)
       if (o.rays) {
         var dr = part(content, 'direct', names.direct || null, null, 0.3);
-        var hx = cx - R;
-        dr.appendChild(s('line', { class: 'ge-direct', x1: narrow ? 8 : 26, y1: N(cy), x2: N(hx - 10), y2: N(cy) }));
-        dr.appendChild(s('path', { class: 'ge-direct-head', d: arrowHead(hx - 1, cy, 1, 0, 13) }));
-        dr.appendChild(s('circle', { class: 'ge-subsolar', cx: N(hx), cy: N(cy), r: 6 }));
-        dr.appendChild(s('circle', { class: 'ge-subsolar-ring', cx: N(hx), cy: N(cy), r: 11 }));
-        if (names.direct) dr.appendChild(text(narrow ? 10 : 30, cy - 10, names.direct, 'ge-direct-label'));
-        dr.appendChild(s('rect', { class: 'ge-hit-rect', x: narrow ? 8 : 26, y: N(cy - 14), width: N(hx - (narrow ? 8 : 26)), height: 28 }));
+        var ds = rayFrom(ssp);
+        var dlen = Math.hypot(ssp[0] - ds[0], ssp[1] - ds[1]) || 1;
+        var ux2 = (ssp[0] - ds[0]) / dlen, uy2 = (ssp[1] - ds[1]) / dlen;
+        dr.appendChild(s('line', { class: 'ge-direct', x1: N(ds[0]), y1: N(ds[1]), x2: N(ssp[0] - ux2 * 10), y2: N(ssp[1] - uy2 * 10) }));
+        dr.appendChild(s('path', { class: 'ge-direct-head', d: arrowHead(ssp[0] - ux2, ssp[1] - uy2, ux2, uy2, 13) }));
+        dr.appendChild(s('circle', { class: 'ge-subsolar', cx: N(ssp[0]), cy: N(ssp[1]), r: 6 }));
+        dr.appendChild(s('circle', { class: 'ge-subsolar-ring', cx: N(ssp[0]), cy: N(ssp[1]), r: 11 }));
+        if (names.direct) dr.appendChild(text(ds[0] + 4, Math.max(16, ds[1] - 10), names.direct, 'ge-direct-label'));
+        dr.appendChild(s('path', { class: 'ge-hit', d: 'M' + N(ds[0]) + ' ' + N(ds[1]) + 'L' + N(ssp[0]) + ' ' + N(ssp[1]) }));
       }
 
       // --- cities
@@ -977,7 +1007,7 @@
 
       // --- day / night captions (kept clear of the tilted axis ends)
       if (o.dayNight && o.night) {
-        var up = o.decl >= 0;
+        var up = earthFrame ? false : o.decl >= 0;
         content.appendChild(text(cx - R * 0.55, up ? cy + R + 26 : cy - R - 14, names.daySide || '', 'ge-side-label day', { 'text-anchor': 'middle' }));
         content.appendChild(text(cx + R * 0.55, up ? cy - R - 14 : cy + R + 26, names.nightSide || '', 'ge-side-label night', { 'text-anchor': 'middle' }));
       }

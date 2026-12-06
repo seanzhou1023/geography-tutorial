@@ -32,7 +32,7 @@
       lessons: [
         { id: '2-1', code: '2.1', key: 'l2_1', soon: true },
         { id: '2-2', code: '2.2', key: 'l2_2', soon: true },
-        { id: '2-3', code: '2.3', key: 'l2_3', dir: 'lessons/ch02-earth-motions/03-solstice-equinox/', pages: 14 },
+        { id: '2-3', code: '2.3', key: 'l2_3', dir: 'lessons/ch02-earth-motions/03-solstice-equinox/', pages: 15 },
         { id: '2-4', code: '2.4', key: 'l2_4', soon: true },
         { id: '2-5', code: '2.5', key: 'l2_5', soon: true }
       ]

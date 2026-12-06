@@ -23,7 +23,7 @@ directly from disk.
 
 ## Lesson 2.3 · Solstices & Equinoxes
 
-14 slides plus a 12-question quiz. The prerequisites are taught inside the lesson, so
+15 slides plus a 12-question quiz. The prerequisites are taught inside the lesson, so
 learners can start here without any background:
 
 | # | Slide | What the learner does |
@@ -33,13 +33,14 @@ learners can start here without any background:
 | 3 | Earth is tilted | Drag Earth around its orbit; see the axis always points to the North Star; try "no tilt" |
 | 4 | Five special lines | Guided tour (Auto/Stop, Prev/Next) of the Equator, tropics, polar circles and hemispheres |
 | 5 | Direct rays are stronger | Lower the Sun and watch a beam of light spread out; flip "myth or fact" cards |
-| 6 | Two solstices, two equinoxes | Guided tour around the orbit, date slider, close-up globe with the direct rays |
-| 7–9 | Summer solstice · Winter solstice · Equinoxes | Fact cards highlight the globe; compare daylight at 9 latitudes; spin the Earth |
-| 10 | The Sun's path across the sky | Sky dome with the high / middle / low Sun paths; play a day; noon shadow profile |
-| 11 | Opposite seasons in the south | Compare a northern and a southern city on all four days |
-| 12 | Read an orbit diagram | Worksheet-style A–D diagram: choose month, event and tilt; flip the diagram |
-| 13 | Fill in the chart | Worksheet-style organizer: place 17 word-bank items in the solstice/equinox chart |
-| 14 | Cheat sheet | Colour-coded summary table and quiz button |
+| 6 | Same sunlight, different angles | Earth cross-section: parallel rays, people standing along their own radius, each place's vertical, horizon and Sun angle; walk from pole to pole |
+| 7 | Two solstices, two equinoxes | Guided tour around the orbit, date slider; Earth-fixed close-up where the sunlight angle (not the axis) changes, plus a chart of the direct rays' latitude through the year |
+| 8–10 | Summer solstice · Winter solstice · Equinoxes | Fact cards highlight the globe; compare daylight at 9 latitudes; spin the Earth |
+| 11 | The Sun's path across the sky | Sky dome with the high / middle / low Sun paths; play a day; noon shadow profile |
+| 12 | Opposite seasons in the south | Compare a northern and a southern city on all four days |
+| 13 | Read an orbit diagram | Worksheet-style A–D diagram: choose month, event and tilt; flip the diagram |
+| 14 | Fill in the chart | Worksheet-style organizer: place 17 word-bank items in the solstice/equinox chart |
+| 15 | Cheat sheet | Colour-coded summary table and quiz button |
 
 The quiz uses all six question types: choice, true/false, multi-select, tap-the-diagram
 (hotspot), watch-an-animation, and match.

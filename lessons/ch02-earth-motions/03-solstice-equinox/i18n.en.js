@@ -158,6 +158,37 @@ GT.i18n.add('en', {
         ]
       },
 
+      sphere: {
+        kicker: 'Get ready · 5',
+        title: 'Same sunlight, different angles',
+        body: [
+          'The Sun is about **93 million miles** (150 million km) away — so far that its rays reach Earth almost exactly **parallel** (see the small diagram).',
+          'So if the rays are parallel, why is the Sun higher in the sky in some places than in others? Because **Earth is a sphere**:',
+          '- Wherever you stand, “straight up” points along the line from Earth’s center through your feet — that is your [[vertical|vertical]].\n- Your [[horizon|horizon]] is at a right angle to that line: it just touches Earth’s curved surface.\n- Because the surface curves, “straight up” and the horizon point in a different direction at every latitude.',
+          'So the same parallel rays meet each horizon at a different angle — the [[sunalt|Sun angle]] (the Sun’s height above the horizon). Only one place has the Sun straight overhead (90°): that is where the direct rays strike. The farther you are from it, the lower the Sun: **noon Sun angle = 90° − difference in latitude**.'
+        ],
+        try: 'Drag the slider, tap a place, or press Walk from pole to pole',
+        aria: 'Cross-section of Earth with parallel sunlight striking different places',
+        sunlight: 'Sunlight (parallel rays) →',
+        center: 'Earth’s center',
+        vertical: 'Vertical (straight up)',
+        horizon: 'Horizon',
+        you: 'You',
+        dark: 'Night: the Sun is below the horizon',
+        slider: 'Your latitude',
+        walk: 'Walk from pole to pole',
+        youLat: 'Your latitude',
+        directAt: 'Direct rays at',
+        diff: 'Difference in latitude',
+        parTitle: 'Why are the Sun’s rays parallel?',
+        distance: 'about 93 million miles (not to scale)',
+        parText: 'The Sun is about **12,000 Earth-widths** away. Drawn to scale, Earth would be too small to see. Two rays from the Sun that hit opposite sides of Earth differ in direction by less than **0.01°** — so we treat sunlight reaching Earth as parallel.',
+        q: 'At the same moment, sunlight arrives in parallel rays. Why is the noon Sun lower in New York than at the Equator?',
+        qOptions: ['Earth is a sphere, so “straight up” and the horizon point in different directions', 'New York is farther from the Sun', 'Sunlight bends when it reaches New York'],
+        qRight: 'Yes! The rays are parallel — it is each place’s vertical and horizon that point differently.',
+        qWrong: 'Hint: the rays are parallel everywhere. Do people at different places on a ball all stand pointing the same way?'
+      },
+
       four: {
         kicker: 'The big picture',
         title: 'Two solstices and two equinoxes',
@@ -168,7 +199,10 @@ GT.i18n.add('en', {
         ],
         try: 'Take the tour, tap an Earth, or drag the date',
         note: 'The exact dates move by a day or so from year to year, so some books write March 21 or September 23.',
-        closeUp: 'Close-up of Earth on this date (sunlight from the left)',
+        closeUp: 'Held still: watch the direct rays move',
+        frameNote: 'Earth’s axis never changes direction (see the orbit above). Here we hold the globe still and upright so you can see what really changes as Earth orbits: **the angle of the incoming sunlight**. The direct rays (orange dotted ring) move back and forth between the Tropic of Cancer and the Tropic of Capricorn.',
+        chartTitle: 'Latitude of the direct rays through the year',
+        chartHint: 'Tap anywhere on the chart to pick a date.',
         explored: 'Visited {{n}} / {{total}}',
         allDone: 'You visited all four special days! 🎉',
         between: '{{date}}: the direct rays are at {{lat}}. Northern Hemisphere: {{lean}}.'

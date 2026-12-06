@@ -1,7 +1,7 @@
 /*
  * Lesson 2.3 — Solstices & Equinoxes (二分二至)
  *
- * 14 slides + a 12-question quiz. All text lives in i18n.<lang>.js
+ * 15 slides + a 12-question quiz. All text lives in i18n.<lang>.js
  * (keys under "l2_3."); this file only contains structure and interactions.
  *
  *  1 intro       hook: a year in 20 seconds, daylight in your city
@@ -9,15 +9,16 @@
  *  3 tilt        prep: the 23.5° tilt always points the same way
  *  4 lines       prep: guided tour of the Equator, tropics, polar circles
  *  5 rays        prep: direct vs slanted rays (+ myth cards)
- *  6 four        overview: the four key days on the orbit (guided tour)
- *  7 june        summer solstice up close
- *  8 december    winter solstice up close
- *  9 equinox     the two equinoxes up close
- * 10 sky         the Sun's path across the sky (high / middle / low)
- * 11 south       opposite seasons in the Southern Hemisphere
- * 12 orbit       worksheet practice: read an orbit diagram (A–D)
- * 13 organizer   worksheet practice: fill in the chart (word bank)
- * 14 summary     cheat sheet + quiz CTA
+ *  6 sphere      prep: parallel rays, round Earth, different Sun angles
+ *  7 four        overview: the four key days on the orbit + the direct rays moving
+ *  8 june        summer solstice up close
+ *  9 december    winter solstice up close
+ * 10 equinox     the two equinoxes up close
+ * 11 sky         the Sun's path across the sky (high / middle / low)
+ * 12 south       opposite seasons in the Southern Hemisphere
+ * 13 orbit       worksheet practice: read an orbit diagram (A–D)
+ * 14 organizer   worksheet practice: fill in the chart (word bank)
+ * 15 summary     cheat sheet + quiz CTA
  */
 (function () {
   'use strict';
@@ -109,6 +110,60 @@
     }, done);
   }
   function dirWord(az) { return tk('words.dirs')[Math.round(((az % 360) + 360) % 360 / 45) % 8]; }
+
+  /**
+   * Chart of the direct rays' latitude through the year (the classic
+   * "回归运动" curve between the two tropics). onPick(doy) when tapped.
+   */
+  function declChart(host, onPick) {
+    var nar = window.innerWidth < 640;
+    var Wc = nar ? 460 : 800, Hc = nar ? 210 : 200;
+    var A = [['cancer', E.LINES.cancer], ['equator', 0], ['capricorn', E.LINES.capricorn]];
+    function labOf(id) { return nar ? lineLat(id) : lineName(id) + ' ' + lineLat(id); }
+    function textW(s) { var w = 0; for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 0x2e80 ? 12.5 : 7.2; return w; }
+    var l = Math.max.apply(null, A.map(function (a) { return textW(labOf(a[0])); })) + 18, r = 14, top = 26, bot = 30;
+    var svg = S('svg', { class: 'decl-svg', viewBox: '0 0 ' + Wc + ' ' + Hc, role: 'img', 'aria-label': tk('slides.four.chartTitle') });
+    host.appendChild(svg);
+    function X(doy) { return l + (doy - 1) / 364 * (Wc - l - r); }
+    function Y(lat) { return top + (TILT - lat) / (2 * TILT) * (Hc - top - bot); }
+    function n1(v) { return Math.round(v * 10) / 10; }
+    A.forEach(function (a) {
+      svg.appendChild(S('line', { x1: l, y1: n1(Y(a[1])), x2: Wc - r, y2: n1(Y(a[1])), class: 'dc-line', 'data-part': a[0] }));
+      svg.appendChild(S('text', { x: l - 8, y: n1(Y(a[1]) + 4), class: 'dc-lab', 'data-part': a[0], 'text-anchor': 'end' }, labOf(a[0])));
+    });
+    t('dates.initials').forEach(function (m, i) {
+      var doy = D.doyOf(i + 1, 15);
+      svg.appendChild(S('text', { x: n1(X(doy)), y: Hc - 8, class: 'dc-month', 'text-anchor': 'middle' }, m));
+    });
+    var d = '';
+    for (var doy = 1; doy <= 365; doy += 2) d += (doy === 1 ? 'M' : 'L') + n1(X(doy)) + ' ' + n1(Y(E.decl(D.fOfDoy(doy))));
+    svg.appendChild(S('path', { d: d, class: 'dc-curve' }));
+    E.KEY_ORDER.forEach(function (k) {
+      var doy = D.keyDoy(k);
+      var y = Y(E.decl(E.KEY[k]));
+      svg.appendChild(S('circle', { cx: n1(X(doy)), cy: n1(y), r: 4.5, class: 'dc-key', 'data-part': k }));
+      var above = k !== 'dec';
+      var kx = X(doy), half = textW(evName(k)) / 2 + 2;
+      var anchor = kx + half > Wc - 2 ? 'end' : kx - half < l ? 'start' : 'middle';
+      svg.appendChild(S('text', { x: n1(anchor === 'end' ? Wc - 4 : kx), y: n1(above ? y - 9 : y + 17), class: 'dc-key-lab', 'data-part': k, 'text-anchor': anchor }, evName(k)));
+    });
+    var cur = S('g', { class: 'dc-cursor' });
+    svg.appendChild(cur);
+    svg.addEventListener('click', function (ev) {
+      var box = svg.getBoundingClientRect();
+      var x = (ev.clientX - box.left) / box.width * Wc;
+      var doy = Math.round((x - l) / (Wc - l - r) * 364 + 1);
+      if (doy >= 1 && doy <= 365) onPick(doy);
+    });
+    return {
+      set: function (doy) {
+        util.clear(cur);
+        var x = X(doy), y = Y(E.decl(D.fOfDoy(doy)));
+        cur.appendChild(S('line', { x1: n1(x), y1: top - 8, x2: n1(x), y2: Hc - bot + 4, class: 'dc-cursor-line' }));
+        cur.appendChild(S('circle', { cx: n1(x), cy: n1(y), r: 7, class: 'dc-dot' }));
+      }
+    };
+  }
   function seasonOf(ev, lat) {
     var north = { jun: 'summer', sep: 'fall', dec: 'winter', mar: 'spring' }[ev];
     if (lat >= 0) return north;
@@ -502,7 +557,226 @@
     }
   });
 
-  /* 6 — The four key days (overview + guided tour) ---------------------------------- */
+  /* 6 — Same parallel sunlight, different Sun angles (because Earth is round) ---------- */
+  function sphereDemo(host) {
+    var nar = window.innerWidth < 640;
+    var Wd = nar ? 460 : 800, Hd = nar ? 440 : 500;
+    var R = nar ? 124 : 172, cx = nar ? 300 : 590, cy = Hd / 2 + 4;
+    var x0 = nar ? 6 : 20, hp = nar ? 22 : 30;
+    var svg = S('svg', { class: 'sphere-svg', viewBox: '0 0 ' + Wd + ' ' + Hd, role: 'img', 'aria-label': tk('slides.sphere.aria') });
+    var g = S('g');
+    svg.appendChild(g);
+    host.appendChild(svg);
+    var D2R = Math.PI / 180;
+    function pt(th, r) { return [cx - r * Math.cos(th), cy - r * Math.sin(th)]; }   // th: angle above the subsolar point
+    function n1(v) { return Math.round(v * 10) / 10; }
+    function line(a, b, cls, part) { return S('line', { x1: n1(a[0]), y1: n1(a[1]), x2: n1(b[0]), y2: n1(b[1]), class: cls, 'data-part': part || null }); }
+    function txt(x, y, s, cls, anchor, part) { return S('text', { x: n1(x), y: n1(y), class: cls, 'text-anchor': anchor || 'start', 'data-part': part || null }, s); }
+    function head(x, y, dx, dy, size, cls) {
+      var l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      var bx = x - dx * size, by = y - dy * size, w = size * 0.55;
+      return S('path', { class: cls, d: 'M' + n1(x) + ' ' + n1(y) + 'L' + n1(bx - dy * w) + ' ' + n1(by + dx * w) + 'L' + n1(bx + dy * w) + ' ' + n1(by - dx * w) + 'Z' });
+    }
+    function person(lat, decl, big) {
+      var th = (lat - decl) * D2R;
+      var p = pt(th, R), nx = (p[0] - cx) / R, ny = (p[1] - cy) / R, tx = -ny, ty = nx;
+      var hh = big ? hp * 1.35 : hp;
+      var lit = Math.abs(lat - decl) < 90;
+      var pg = S('g', { class: 'sp-person' + (big ? ' you' : '') + (lit ? '' : ' dark') });
+      function at(k, side) { return [p[0] + nx * hh * k + tx * hh * (side || 0), p[1] + ny * hh * k + ty * hh * (side || 0)]; }
+      pg.appendChild(line(at(0.38, 0), at(0.68, 0), 'sp-body'));
+      pg.appendChild(line(at(0.38, 0), at(0, -0.15), 'sp-body'));
+      pg.appendChild(line(at(0.38, 0), at(0, 0.15), 'sp-body'));
+      pg.appendChild(line(at(0.56, -0.22), at(0.56, 0.22), 'sp-body'));
+      var hc = at(0.82, 0);
+      pg.appendChild(S('circle', { cx: n1(hc[0]), cy: n1(hc[1]), r: n1(hh * 0.15), class: 'sp-head' }));
+      return { g: pg, p: p, n: [nx, ny], t: [tx, ty], lit: lit, alt: 90 - Math.abs(lat - decl), h: hh };
+    }
+    function draw(st) {
+      util.clear(g);
+      var d = st.decl, hl = st.hl;
+      function cls(base, part) { return base + (hl === part ? ' hl' : ''); }
+      // parallel sunlight
+      for (var k = -4; k <= 4; k++) {
+        var y = cy + k / 4.4 * R;
+        var xe = cx - Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy)));
+        g.appendChild(line([x0, y], [xe - 8, y], 'sp-ray'));
+        g.appendChild(head(xe, y, 1, 0, 9, 'sp-ray-head'));
+      }
+      g.appendChild(txt(x0, cy - R - 16, tk('slides.sphere.sunlight'), 'sp-sun-label'));
+      // Earth: day half (left) and night half (right)
+      g.appendChild(S('circle', { cx: cx, cy: n1(cy), r: R, class: 'sp-earth' }));
+      g.appendChild(S('path', { class: 'sp-night', d: 'M' + cx + ' ' + n1(cy - R) + 'A' + R + ' ' + R + ' 0 0 1 ' + cx + ' ' + n1(cy + R) + 'Z' }));
+      g.appendChild(line([cx, cy - R], [cx, cy + R], 'sp-term'));
+      // axis and equator (tilted by the season)
+      var npt = pt((90 - d) * D2R, R * 1.16), spt = pt((-90 - d) * D2R, R * 1.16);
+      g.appendChild(line(spt, npt, 'sp-axis'));
+      g.appendChild(txt(npt[0] + (npt[0] - cx) * 0.08, npt[1] + (npt[1] - cy) * 0.08 + 5, tk('words.n'), 'sp-pole-label', 'middle'));
+      g.appendChild(txt(spt[0] + (spt[0] - cx) * 0.08, spt[1] + (spt[1] - cy) * 0.08 + 5, tk('words.s'), 'sp-pole-label', 'middle'));
+      var eq0 = pt(-d * D2R, R), eq1 = [2 * cx - eq0[0], 2 * cy - eq0[1]];
+      g.appendChild(line(eq0, eq1, 'sp-equator'));
+      // tropic ticks on the sunny edge
+      [['cancer', E.LINES.cancer], ['equator', 0], ['capricorn', E.LINES.capricorn]].forEach(function (lt) {
+        var a = pt((lt[1] - d) * D2R, R), b = pt((lt[1] - d) * D2R, R + 9);
+        g.appendChild(line(a, b, 'sp-tick', lt[0]));
+      });
+      g.appendChild(S('circle', { cx: cx, cy: n1(cy), r: 3.5, class: 'sp-center' }));
+      g.appendChild(txt(cx + 7, cy + 16, tk('slides.sphere.center'), 'sp-center-label'));
+      // everyone else: small people standing "up" along their own radius
+      [-60, -30, 0, 30, 60].forEach(function (lat) {
+        if (Math.abs(lat - st.lat) < 18) return;
+        var ps = person(lat, d, false);
+        g.appendChild(ps.g);
+        if (ps.lit) {
+          var lp = [ps.p[0] + ps.n[0] * (ps.h + 13), ps.p[1] + ps.n[1] * (ps.h + 13) + 4];
+          g.appendChild(txt(lp[0], lp[1], Math.round(ps.alt) + '°', 'sp-alt-small', 'middle'));
+        }
+      });
+      // you: vertical, horizon, the ray that reaches you and the Sun angle
+      var me = person(st.lat, d, true);
+      var up = [me.p[0] + me.n[0] * (me.h + 52), me.p[1] + me.n[1] * (me.h + 52)];
+      var tUp = me.t[1] <= 0 ? me.t : [-me.t[0], -me.t[1]];   // the tangent direction that points up the screen
+      g.appendChild(line([cx, cy], up, cls('sp-vertical', 'vertical'), 'vertical'));
+      g.appendChild(txt(up[0] + me.n[0] * 8 + tUp[0] * 14, up[1] + me.n[1] * 8 + tUp[1] * 14 + 4, tk('slides.sphere.vertical'), cls('sp-vertical-label', 'vertical'), me.n[0] > 0.3 ? 'start' : me.n[0] < -0.3 ? 'end' : 'middle'));
+      var Lh = nar ? 58 : 76;
+      var h0 = [me.p[0] - me.t[0] * Lh, me.p[1] - me.t[1] * Lh], h1 = [me.p[0] + me.t[0] * Lh, me.p[1] + me.t[1] * Lh];
+      g.appendChild(line(h0, h1, cls('sp-horizon', 'horizon'), 'horizon'));
+      var hlab = me.t[1] > 0 ? h1 : h0;   // label the lower end of the horizon line
+      g.appendChild(txt(hlab[0] + 4, hlab[1] + 16, tk('slides.sphere.horizon'), cls('sp-horizon-label', 'horizon'), 'middle'));
+      if (me.lit) {
+        g.appendChild(line([x0, me.p[1]], [me.p[0] - 10, me.p[1]], 'sp-myray'));
+        g.appendChild(head(me.p[0] - 1, me.p[1], 1, 0, 12, 'sp-myray-head'));
+        var alt = me.alt;
+        if (alt > 89.4) {
+          var q = 12, c1 = [me.p[0] + me.t[0] * q, me.p[1] + me.t[1] * q];
+          g.appendChild(S('path', { class: cls('sp-angle', 'sunalt'), d: 'M' + n1(c1[0]) + ' ' + n1(c1[1]) + 'L' + n1(c1[0] - q) + ' ' + n1(c1[1]) + 'L' + n1(me.p[0] - q) + ' ' + n1(me.p[1]) }));
+          g.appendChild(txt(me.p[0] - 30, me.p[1] + 30, '90°', cls('sp-alt-label', 'sunalt'), 'end', 'sunalt'));
+        } else {
+          // horizon direction on the sunny side, then turn toward the Sun (screen left)
+          var sx = -1, sy = 0, dn = sx * me.n[0] + sy * me.n[1];
+          var hx = sx - dn * me.n[0], hy = sy - dn * me.n[1];
+          var aH = Math.atan2(hy, hx), aS = Math.PI;
+          var sw = aS - aH; while (sw > Math.PI) sw -= 2 * Math.PI; while (sw < -Math.PI) sw += 2 * Math.PI;
+          var rr = nar ? 30 : 38, arc = '';
+          for (var i = 0; i <= 20; i++) {
+            var aa = aH + sw * i / 20;
+            arc += (i ? 'L' : 'M') + n1(me.p[0] + Math.cos(aa) * rr) + ' ' + n1(me.p[1] + Math.sin(aa) * rr);
+          }
+          g.appendChild(S('path', { class: cls('sp-angle', 'sunalt'), d: arc, 'data-part': 'sunalt' }));
+          var am = aH + sw / 2;
+          g.appendChild(txt(me.p[0] + Math.cos(am) * (rr + 20), me.p[1] + Math.sin(am) * (rr + 14) + 5, Math.round(alt) + '°', cls('sp-alt-label', 'sunalt'), 'middle', 'sunalt'));
+        }
+      } else {
+        g.appendChild(txt(me.p[0] - me.n[0] * 46, me.p[1] - me.n[1] * 46 + 4, tk('slides.sphere.dark'), 'sp-dark-label', me.n[0] > 0.3 ? 'end' : me.n[0] < -0.3 ? 'start' : 'middle'));
+      }
+      g.appendChild(me.g);
+      var yl = [me.p[0] + me.n[0] * (me.h + 14) + me.t[0] * 16, me.p[1] + me.n[1] * (me.h + 14) + me.t[1] * 16 + 4];
+      g.appendChild(txt(yl[0], yl[1], tk('slides.sphere.you'), 'sp-you-label', 'middle'));
+    }
+    return { draw: draw };
+  }
+
+  /** "Why are the rays parallel?" — a not-to-scale Sun–Earth sketch. */
+  function parallelSketch(host) {
+    var nar = window.innerWidth < 640;
+    var Wp = nar ? 460 : 800, Hp = nar ? 150 : 140;
+    var sx = nar ? 52 : 70, sr = nar ? 40 : 50, ex = Wp - (nar ? 34 : 50), er = 8, y = Hp / 2 - 8;
+    var svg = S('svg', { class: 'sphere-svg small', viewBox: '0 0 ' + Wp + ' ' + Hp, role: 'img', 'aria-label': tk('slides.sphere.parTitle') });
+    svg.appendChild(S('circle', { cx: sx, cy: y, r: sr, class: 'sp-sun' }));
+    svg.appendChild(S('text', { x: sx, y: y + 5, class: 'sp-sun-text', 'text-anchor': 'middle' }, tk('words.sun')));
+    [-1, 1].forEach(function (k) {
+      svg.appendChild(S('line', { x1: sx + sr * 0.9, y1: y + k * 6, x2: ex - er - 2, y2: y + k * er * 0.85, class: 'sp-par-ray' }));
+    });
+    svg.appendChild(S('circle', { cx: ex, cy: y, r: er, class: 'sp-earth small' }));
+    svg.appendChild(S('text', { x: ex, y: y - 16, class: 'sp-earth-text', 'text-anchor': 'middle' }, tk('words.earth')));
+    var by = Hp - 22;
+    svg.appendChild(S('line', { x1: sx, y1: by, x2: ex, y2: by, class: 'sp-dist' }));
+    svg.appendChild(S('path', { class: 'sp-dist-head', d: 'M' + sx + ' ' + by + 'l9 -5v10Z' }));
+    svg.appendChild(S('path', { class: 'sp-dist-head', d: 'M' + ex + ' ' + by + 'l-9 -5v10Z' }));
+    svg.appendChild(S('text', { x: (sx + ex) / 2, y: by - 8, class: 'sp-dist-text', 'text-anchor': 'middle' }, tk('slides.sphere.distance')));
+    host.appendChild(svg);
+  }
+
+  slides.push({
+    id: 'sphere', part: 'direct',
+    mount: function (stage, L) {
+      var st = L.state;
+      if (st.lat === undefined) st.lat = city().lat;
+      if (st.decl === undefined) st.decl = 0;
+      st.hl = null;
+      var panel = h('div', { class: 'panel paper' });
+      stage.appendChild(panel);
+      var demo = sphereDemo(panel);
+      var latR = W.readout(tk('slides.sphere.youLat'));
+      var dirR = W.readout(tk('slides.sphere.directAt'), 'direct');
+      var diffR = W.readout(tk('slides.sphere.diff'));
+      var altR = W.readout(tk('words.noonHeight'), 'sun');
+      var anim = null;
+      var slider = W.slider({
+        label: tk('slides.sphere.slider'), min: -90, max: 90, value: Math.round(st.lat),
+        format: function (v) { return fmtLat(v); },
+        onInput: function (v) { if (anim) anim.stop(); st.lat = v; paint(); }
+      });
+      var daySeg = W.segmented([
+        { value: 0, label: tk('ev.equinox.name'), part: 'equinox' },
+        { value: TILT, label: evName('jun'), part: 'jun' },
+        { value: -TILT, label: evName('dec'), part: 'dec' }
+      ], st.decl, function (v) {
+        if (anim) anim.stop();
+        var from = st.decl;
+        anim = tween(from, v, 700, function (x) { st.decl = x; paint(); }, function () { st.decl = v; anim = null; paint(); });
+      });
+      var presets = h('div', { class: 'seg' });
+      [['np', 90], ['arctic', E.LINES.arctic], ['city', city().lat], ['cancer', E.LINES.cancer], ['equator', 0], ['capricorn', E.LINES.capricorn]].forEach(function (pr) {
+        var b = h('button', { type: 'button', 'data-part': pr[0] === 'np' || pr[0] === 'city' ? null : pr[0] },
+          pr[0] === 'city' ? city().name : pr[0] === 'np' ? tk('words.np') : lineName(pr[0]));
+        b.addEventListener('click', function () {
+          if (anim) anim.stop();
+          var from = st.lat;
+          anim = tween(from, pr[1], 700, function (x) { st.lat = x; slider.set(Math.round(x)); paint(); }, function () { anim = null; });
+        });
+        presets.appendChild(b);
+      });
+      var walk = W.playToggle({
+        label: tk('slides.sphere.walk'), className: 'btn-primary', icon: '🚶',
+        start: function (done) {
+          if (anim) anim.stop();
+          st.lat = -90;
+          return util.loop(function (dt) {
+            st.lat = Math.min(90, st.lat + dt * 22);
+            slider.set(Math.round(st.lat));
+            paint();
+            if (st.lat >= 90) return false;
+          }, done);
+        }
+      });
+      function paint() {
+        demo.draw(st);
+        var diff = Math.abs(st.lat - st.decl);
+        latR.set(fmtLat(st.lat));
+        dirR.set(fmtLat(st.decl));
+        diffR.set(Math.round(diff) + '°');
+        altR.set(diff >= 90 ? tk('words.belowHorizon') : Math.round(90 - diff) + '°');
+      }
+      panel.appendChild(h('div', { class: 'panel-tools' }, daySeg.el, walk.el));
+      panel.appendChild(slider.el);
+      panel.appendChild(presets);
+      panel.appendChild(h('div', { class: 'readouts' }, latR.el, dirR.el, diffR.el, altR.el));
+      paint();
+      L.dispose.add(function () { walk.stop(); if (anim) anim.stop(); });
+
+      var pp = h('div', { class: 'panel' }, h('h4', null, '☀️ ' + tk('slides.sphere.parTitle')));
+      parallelSketch(pp);
+      pp.appendChild(h('p', { class: 'hint', html: util.richInline(tk('slides.sphere.parText')) }));
+      stage.appendChild(pp);
+      miniQ(stage, 'sphere');
+      return {
+        onTerm: function (part, on) { st.hl = on ? part : null; paint(); }
+      };
+    }
+  });
+
+  /* 7 — The four key days (overview + guided tour) ---------------------------------- */
   var ORDER = ['mar', 'jun', 'sep', 'dec'];
   slides.push({
     id: 'four',
@@ -542,14 +816,24 @@
       dp.panel.appendChild(legend);
 
       var cp = W.diagramPanel(stage, { title: '🔎 ' + tk('slides.four.closeUp') });
-      var gv = E.globe(cp.host, { decl: E.decl(st.f), names: globeNames(), spin: faceSpin(city().lon, 30), lines: LINE_IDS, sunAngle: true });
-      cp.panel.insertBefore(h('p', { class: 'hint' }, tk('words.sunAngleHint')), cp.tools);
+      // Earth-fixed frame: the axis stays put; the sunlight angle (and so the direct rays) moves.
+      var gv = E.globe(cp.host, {
+        frame: 'earth', decl: E.decl(st.f), names: globeNames(), spin: faceSpin(city().lon, 30), lines: LINE_IDS,
+        directLat: true, sunAngle: true
+      });
+      cp.panel.insertBefore(h('p', { class: 'hint', html: util.richInline(tk('slides.four.frameNote')) }), cp.tools);
       cp.panel.insertBefore(info, cp.tools);
+      var chartBox = h('div', { class: 'decl-chart' });
+      cp.panel.insertBefore(h('h4', { style: { marginTop: '14px' } }, '📈 ' + tk('slides.four.chartTitle')), cp.tools);
+      cp.panel.insertBefore(chartBox, cp.tools);
+      cp.panel.insertBefore(h('p', { class: 'hint' }, tk('slides.four.chartHint')), cp.tools);
+      var chart = declChart(chartBox, function (doy) { stopTour(); if (anim) anim.stop(); st.f = D.fOfDoy(doy); paint(); });
 
       function paint() {
         var k = D.keyAt(st.f);
         view.setDate(st.f);
         gv.setDecl(E.decl(st.f));
+        chart.set(D.doyOfF(st.f));
         slider.set(D.doyOfF(st.f));
         if (k) safeFocus(view, [k], { keep: ['earth', 'sun', 'orbit'] }); else view.clearFocus();
         ORDER.forEach(function (key, i) {
@@ -827,7 +1111,7 @@
       var midLon = (c.lon + sc.lon) / 2;
       var dp = W.diagramPanel(stage);
       var view = E.globe(dp.host, {
-        decl: E.decl(E.KEY[st.ev]), names: globeNames(), spin: faceSpin(midLon, 60), lines: ['cancer', 'equator', 'capricorn'],
+        frame: 'earth', decl: E.decl(E.KEY[st.ev]), names: globeNames(), spin: faceSpin(midLon, 60), lines: ['cancer', 'equator', 'capricorn'],
         hemis: true, cities: [{ id: 'home', lat: c.lat, lon: c.lon }, { id: 'south', lat: sc.lat, lon: sc.lon }]
       });
       var seg = W.segmented(ORDER.map(function (k) { return { value: k, label: tk('ev.' + k + '.alt'), part: k }; }), st.ev, function (v) {

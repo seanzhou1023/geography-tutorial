@@ -310,7 +310,7 @@ code.sym {
 [data-part="equator"] { --pc: var(--c-equator); }
 [data-part="arctic"] { --pc: var(--c-arctic); }
 [data-part="antarctic"] { --pc: var(--c-antarctic); }
-[data-part="direct"] { --pc: var(--c-direct); }
+[data-part="direct"], [data-part="directlat"] { --pc: var(--c-direct); }
 [data-part="rays"], [data-part="slanted"] { --pc: var(--c-slanted); }
 [data-part="nh"] { --pc: var(--c-nh); }
 [data-part="sh"] { --pc: var(--c-sh); }
@@ -423,6 +423,7 @@ code.sym {
 .ge .ge-line-part.is-focus .ge-line { stroke-width: 5.5; filter: drop-shadow(0 0 3px var(--pc)); }
 .ge-interactive .ge-line-part:hover .ge-line { stroke-width: 4.4; }
 .ge .ge-term { fill: none; stroke: #0b1736; stroke-width: 1.6; stroke-dasharray: 5 4; opacity: .55; }
+.ge .ge-directlat { fill: none; stroke: var(--c-direct); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 7; }
 .ge .ge-ray { stroke: #f5b301; stroke-width: 2; opacity: .8; }
 .ge .ge-ray-head { fill: #f5b301; opacity: .85; }
 .ge .ge-sunlight-label { font-size: 13px; font-weight: 800; fill: #b37400; letter-spacing: .03em; }
@@ -612,6 +613,64 @@ input[type="range"] { width: 100%; accent-color: var(--primary); margin: 6px 0 2
 .beam-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
 .beam-svg { width: 100%; height: auto; display: block; }
 .beam-svg text { font-family: var(--display-font); }
+
+/* round Earth, parallel rays, different Sun angles */
+[data-part="vertical"] { --pc: var(--c-axis); }
+[data-part="horizon"] { --pc: #2f8f46; }
+[data-part="sunalt"] { --pc: var(--c-direct); }
+.sphere-svg { width: 100%; height: auto; display: block; }
+.sphere-svg text { font-family: var(--display-font); }
+.sphere-svg .sp-ray { stroke: #f5b301; stroke-width: 1.8; opacity: .75; }
+.sphere-svg .sp-ray-head { fill: #f5b301; opacity: .8; }
+.sphere-svg .sp-sun-label { font-size: 13px; font-weight: 800; fill: #b37400; }
+.sphere-svg .sp-earth { fill: #8fc3ec; stroke: #24507f; stroke-width: 1.4; }
+.sphere-svg .sp-night { fill: #0b1736; opacity: .5; }
+.sphere-svg .sp-term { stroke: #0b1736; stroke-width: 1.4; stroke-dasharray: 5 4; opacity: .5; }
+.sphere-svg .sp-axis { stroke: var(--c-axis); stroke-width: 2.6; stroke-linecap: round; }
+.sphere-svg .sp-pole-label { font-size: 14px; font-weight: 800; fill: var(--c-axis); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.sphere-svg .sp-equator { stroke: var(--c-equator); stroke-width: 2; stroke-dasharray: 6 4; }
+.sphere-svg .sp-tick { stroke: var(--pc); stroke-width: 3; stroke-linecap: round; }
+.sphere-svg .sp-center { fill: var(--ink); }
+.sphere-svg .sp-center-label { font-size: 12.5px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: rgba(11, 23, 54, .55); stroke-width: 3px; }
+.sphere-svg .sp-person line { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.sphere-svg .sp-person .sp-head { fill: var(--ink); }
+.sphere-svg .sp-person.dark { opacity: .45; }
+.sphere-svg .sp-person.you line { stroke: #d6457a; stroke-width: 2.8; }
+.sphere-svg .sp-person.you .sp-head { fill: #d6457a; }
+.sphere-svg .sp-alt-small { font-size: 12px; font-weight: 800; fill: #8a5a00; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.sphere-svg .sp-vertical { stroke: var(--c-axis); stroke-width: 1.8; stroke-dasharray: 5 4; }
+.sphere-svg .sp-vertical-label { font-size: 13px; font-weight: 800; fill: var(--c-axis); paint-order: stroke; stroke: var(--paper); stroke-width: 3.5px; }
+.sphere-svg .sp-horizon { stroke: #2f8f46; stroke-width: 3; stroke-linecap: round; }
+.sphere-svg .sp-horizon-label { font-size: 13px; font-weight: 800; fill: #2f8f46; paint-order: stroke; stroke: var(--paper); stroke-width: 3.5px; }
+.sphere-svg .sp-myray { stroke: var(--c-direct); stroke-width: 3.5; stroke-linecap: round; }
+.sphere-svg .sp-myray-head { fill: var(--c-direct); }
+.sphere-svg .sp-angle { fill: none; stroke: var(--c-direct); stroke-width: 2.4; }
+.sphere-svg .sp-alt-label { font-size: 16px; font-weight: 800; fill: #b35c00; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+.sphere-svg .sp-you-label { font-size: 13px; font-weight: 800; fill: #d6457a; paint-order: stroke; stroke: var(--paper); stroke-width: 3.5px; }
+.sphere-svg .sp-dark-label { font-size: 12.5px; font-weight: 700; fill: #fff; paint-order: stroke; stroke: rgba(11, 23, 54, .7); stroke-width: 3px; }
+.sphere-svg .hl { stroke-width: 5 !important; animation: hlPulse 1.2s ease-in-out infinite; }
+.sphere-svg text.hl { stroke-width: 4px !important; }
+.sphere-svg .sp-sun { fill: #ffd23f; stroke: #f0a30a; stroke-width: 1.5; }
+.sphere-svg .sp-sun-text { font-size: 14px; font-weight: 800; fill: #8a4b00; }
+.sphere-svg .sp-earth.small { stroke-width: 1; }
+.sphere-svg .sp-earth-text { font-size: 13px; font-weight: 800; fill: #24507f; }
+.sphere-svg .sp-par-ray { stroke: #f0a30a; stroke-width: 1.4; }
+.sphere-svg .sp-dist { stroke: var(--muted); stroke-width: 1.4; }
+.sphere-svg .sp-dist-head { fill: var(--muted); }
+.sphere-svg .sp-dist-text { font-size: 13px; font-weight: 700; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+
+/* direct-ray latitude through the year */
+.decl-chart { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px 0; }
+.decl-svg { width: 100%; height: auto; display: block; cursor: pointer; }
+.decl-svg text { font-family: var(--display-font); }
+.decl-svg .dc-line { stroke: var(--pc); stroke-width: 1.4; stroke-dasharray: 5 4; opacity: .8; }
+.decl-svg .dc-lab { font-size: 12.5px; font-weight: 800; fill: var(--pc); }
+.decl-svg .dc-month { font-size: 11.5px; fill: var(--muted); }
+.decl-svg .dc-curve { fill: none; stroke: var(--c-direct); stroke-width: 3; stroke-linecap: round; }
+.decl-svg .dc-key { fill: var(--pc); stroke: #fff; stroke-width: 1.5; }
+.decl-svg .dc-key-lab { font-size: 12px; font-weight: 800; fill: var(--pc); paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.decl-svg .dc-cursor-line { stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.decl-svg .dc-dot { fill: #ffd23f; stroke: #c26a00; stroke-width: 2.5; }
 
 /* flip cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
