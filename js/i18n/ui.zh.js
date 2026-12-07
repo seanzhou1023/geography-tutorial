@@ -28,7 +28,30 @@ GT.i18n.add('zh', {
     comingSoon: '即将推出',
     correct: '答对了！',
     tryAgain: '不太对，再试一次。',
-    tapToFlip: '点击翻面'
+    tapToFlip: '点击翻面',
+    cancel: '取消',
+    confirm: '确定'
+  },
+  reset: {
+    menu: '进度选项',
+    lesson: '重新开始本课',
+    quiz: '清除测验成绩',
+    noQuiz: '还没有测验成绩',
+    chapter: '重置本章',
+    course: '重置全部进度',
+    confirm: '重置',
+    done: '进度已清除。',
+    yourProgress: '我的进度',
+    summary: '已完成 {{done}} / {{total}} 节已开放的课程。进度只保存在当前浏览器中。',
+    nothing: '你还没有开始任何课程。进度只保存在当前浏览器中。',
+    lessonTitle: '重新开始第 {{code}} 课？',
+    lessonMsg: '这会清除**《{{title}}》**的学习进度和测验成绩。',
+    quizTitle: '清除第 {{code}} 课的测验成绩？',
+    quizMsg: '**《{{title}}》**的测验最高分和最近一次成绩会被清除，学习进度保留。',
+    chapterTitle: '重置第 {{n}} 章？',
+    chapterMsg: '这会清除**《{{title}}》**中每一课的学习进度和测验成绩。',
+    courseTitle: '重置全部进度？',
+    courseMsg: '这会清除整个教程所有课的学习进度和测验成绩。语言和声音设置会保留。'
   },
   dates: {
     months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],

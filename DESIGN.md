@@ -134,7 +134,25 @@ v.parts(names), v.focus(names), v.clearFocus(), v.onPartClick(fn), v.range, v.de
 7. **Quiz**: 12 questions covering all 6 types (`choice`, `truefalse`, `multi`, `hotspot`,
    `watch`, `match`).
 
-## 5. QA checklist
+## 5. Resetting progress
+
+Same design as the music-tutorial. Learners can clear progress at four levels. Every reset
+asks for confirmation first (`GT.W.confirm`: focus starts on **Cancel**; Esc and the backdrop
+also cancel), then re-renders and shows a toast.
+
+| Level | Where | What is cleared |
+| --- | --- | --- |
+| **Lesson** | `⋯` menu on a started lesson card, next to the page counter on every lesson page, or next to the quiz title → *Restart lesson* | Page progress + quiz score + unfinished quiz attempt |
+| **Quiz** | Same `⋯` menu → *Clear quiz score* (greyed out until a quiz has been taken or started) | `quizBest`, `quizLast`, `completed` + unfinished attempt; page progress kept. On the quiz page, the quiz restarts at question 1 |
+| **Chapter** | *↺ Reset chapter* in the chapter header | Everything for every lesson in the chapter |
+| **Everything** | *Your progress* panel at the bottom of the home page → *Reset all progress* | All lesson progress; language and sound settings are kept |
+
+API: `GT.progress.clear(ids | null, 'all' | 'quiz')`, `GT.progress.has(id, 'any' | 'quiz')`,
+and the shared helpers `GT.W.Reset.{lesson, quiz, chapter, course, menu}` (confirmation and
+toast built in). An unfinished quiz attempt (kept in memory by `quiz.js`) counts as progress.
+Reset buttons only appear when there is something to clear.
+
+## 6. QA checklist
 
 Before shipping a lesson, run a headless-Chrome pass in **EN and ZH**, on desktop
 (1280×860) and mobile (390×844):
@@ -143,5 +161,6 @@ Before shipping a lesson, run a headless-Chrome pass in **EN and ZH**, on deskto
 - The quiz runs end to end, including a wrong answer.
 - Switching language mid-slide and mid-quiz keeps state.
 - The home page shows the completion badge.
+- Each reset level asks first, Cancel keeps everything, and Reset clears only what it says.
 
 Also check that the `en`/`zh` dictionaries have identical keys and array lengths.

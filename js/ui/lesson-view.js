@@ -23,7 +23,38 @@
     util.store.set('progress', all);
     return all[String(id)];
   }
-  GT.progress = { get: getProgress, save: saveProgress };
+  /**
+   * Clear saved progress.
+   *   ids: lesson ids (array), or null for every lesson in the course
+   *   what: 'all' (pages + quiz, default) | 'quiz' (quiz score only; page progress is kept)
+   */
+  function clearProgress(ids, what) {
+    var all = readAllProgress();
+    var keys = ids ? ids.map(String) : Object.keys(all);
+    if (ids && GT.QuizView && GT.QuizView.resetSession) keys.forEach(function (k) { GT.QuizView.resetSession(k); });
+    keys.forEach(function (k) {
+      if (!all[k]) return;
+      if (what === 'quiz') {
+        delete all[k].quizBest;
+        delete all[k].quizLast;
+        delete all[k].completed;
+        if (!Object.keys(all[k]).length) delete all[k];
+      } else {
+        delete all[k];
+      }
+    });
+    // A quiz in progress isn't saved yet, so clear in-memory attempts too.
+    if (!ids && GT.QuizView && GT.QuizView.resetSession) GT.QuizView.resetSession(null);
+    util.store.set('progress', all);
+  }
+  /** Does a lesson have anything saved (or a quiz attempt in progress)? what: 'any' | 'quiz' */
+  function hasProgress(id, what) {
+    var p = getProgress(id);
+    var attempt = !!(GT.QuizView && GT.QuizView.hasSession && GT.QuizView.hasSession(id));
+    if (what === 'quiz') return p.quizBest !== undefined || attempt;
+    return p.max !== undefined || p.quizBest !== undefined || attempt;
+  }
+  GT.progress = { get: getProgress, save: saveProgress, clear: clearProgress, has: hasProgress };
 
   /* ---------- plain-text version of rich strings (for aria / reviews) ---------- */
   function plain(str) {
@@ -48,7 +79,8 @@
     var root = h('div', { class: 'lesson' });
     var bar = h('i');
     var count = h('div', { class: 'count' });
-    var head = h('div', { class: 'lesson-head' }, h('div', { class: 'progress' }, bar), count);
+    var menuHolder = h('span', { class: 'lesson-menu' });
+    var head = h('div', { class: 'lesson-head' }, h('div', { class: 'progress' }, bar), count, menuHolder);
     var slideEl = h('div', { class: 'slide' });
 
     var prevBtn = h('button', { type: 'button', class: 'btn' });
@@ -136,10 +168,9 @@
         inst = {};
       }
       bindTerms(text);
-      paintChrome();
-
       var prev = getProgress(lesson.id);
       saveProgress(lesson.id, { slide: index, max: Math.max(prev.max || 0, index) });
+      paintChrome();
     }
 
     /* Hovering / tapping a coloured term highlights that part of the diagram. */
@@ -160,7 +191,22 @@
       });
     }
 
+    /** "⋯" progress menu: restart this lesson (back to page 1) or clear its quiz score. */
+    function paintMenu() {
+      util.clear(menuHolder);
+      var menu = GT.W.Reset.menu(lesson, {
+        onLesson: function () {
+          states = {};
+          if (index === 0) renderSlide(true); else go(0);
+          window.scrollTo({ top: 0 });
+        },
+        onQuiz: paintMenu
+      });
+      if (menu) menuHolder.appendChild(menu);
+    }
+
     function paintChrome() {
+      paintMenu();
       var prog = getProgress(lesson.id);
       var max = Math.max(prog.max || 0, index);
       bar.style.width = ((index + 1) / (total + 1) * 100) + '%';

@@ -28,7 +28,30 @@ GT.i18n.add('en', {
     comingSoon: 'Coming soon',
     correct: 'Correct!',
     tryAgain: 'Not quite — try again.',
-    tapToFlip: 'Tap to flip'
+    tapToFlip: 'Tap to flip',
+    cancel: 'Cancel',
+    confirm: 'OK'
+  },
+  reset: {
+    menu: 'Progress options',
+    lesson: 'Restart lesson',
+    quiz: 'Clear quiz score',
+    noQuiz: 'No quiz score yet',
+    chapter: 'Reset chapter',
+    course: 'Reset all progress',
+    confirm: 'Reset',
+    done: 'Progress cleared.',
+    yourProgress: 'Your progress',
+    summary: '{{done}} of {{total}} available lessons completed. Progress is saved in this browser only.',
+    nothing: 'You haven’t started any lessons yet. Progress is saved in this browser only.',
+    lessonTitle: 'Restart Lesson {{code}}?',
+    lessonMsg: 'This clears your page progress and quiz score for **{{title}}**.',
+    quizTitle: 'Clear the Lesson {{code}} quiz score?',
+    quizMsg: 'Your best and last quiz scores for **{{title}}** will be removed. Your page progress is kept.',
+    chapterTitle: 'Reset Chapter {{n}}?',
+    chapterMsg: 'This clears page progress and quiz scores for every lesson in **{{title}}**.',
+    courseTitle: 'Reset all progress?',
+    courseMsg: 'This clears page progress and quiz scores for every lesson in the tutorial. Your language and sound settings are kept.'
   },
   dates: {
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],

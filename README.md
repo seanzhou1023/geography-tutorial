@@ -2,7 +2,8 @@
 
 An interactive, bilingual (English / 中文) **geography** tutorial for **absolute beginners**.
 Each lesson is a short slide show with live, animated 3D diagrams you can spin, drag and tap,
-hands-on practice on every page, and a quiz at the end.
+hands-on practice on every page, and a quiz at the end. Progress is saved in the browser and can be
+cleared per lesson, quiz, chapter or all at once (the `⋯` menus and the *Your progress* panel).
 
 It's a **pure static site** (HTML + CSS + vanilla JavaScript): no build step and no
 dependencies. It runs on **GitHub Pages** as-is, and also works when you open `index.html`

@@ -85,14 +85,51 @@
       root.appendChild(h('div', { class: 'how', style: { marginTop: '0' } }, t('home.how').map(function (x) {
         return h('div', null, h('b', null, x[0]), h('span', null, x[1]));
       })));
+
+      root.appendChild(progressFooter());
+    }
+
+    /* ---------- resetting progress ---------- */
+
+    function activeLessons(ch) {
+      var list = ch ? ch.lessons : GT.chapters.reduce(function (a, c) { return a.concat(c.lessons); }, []);
+      return list.filter(function (l) { return !l.soon; });
+    }
+    function anyProgress(lessons) {
+      return lessons.some(function (l) { return GT.progress.has(l.id); });
+    }
+
+    // All resets ask first (see GT.W.Reset), then re-render the home page.
+    function resetChapter(ch) { GT.W.Reset.chapter(ch, render); }
+    function resetCourse() { GT.W.Reset.course(render); }
+
+    /** "Your progress" summary with the whole-course reset button. */
+    function progressFooter() {
+      var lessons = activeLessons();
+      var done = lessons.filter(function (l) { return GT.progress.get(l.id).completed; }).length;
+      var started = anyProgress(lessons);
+      var box = h('section', { class: 'progress-footer' },
+        h('div', null,
+          h('h2', { class: 'section-title', style: { margin: '0 0 4px' } }, t('reset.yourProgress')),
+          h('p', { class: 'muted', style: { margin: '0' } },
+            started ? t('reset.summary', { done: done, total: lessons.length }) : t('reset.nothing'))),
+        h('span', { class: 'spacer' }));
+      if (started) {
+        box.appendChild(GT.W.button(t('reset.course'), resetCourse, 'btn-danger-ghost btn-sm reset-course', '↺'));
+      }
+      return box;
     }
 
     function chapterSection(ch) {
       var section = h('section', { class: 'chapter-block', style: { '--ch-color': ch.accent || 'var(--primary)' } });
       var head = h('div', { class: 'chapter-head' },
         h('span', { class: 'chapter-pill' }, t('ui.chapter', { n: ch.id })),
-        h('h2', null, t('chapters.' + ch.key + '.title')),
-        h('p', { class: 'chapter-desc' }, t('chapters.' + ch.key + '.desc')));
+        h('h2', null, t('chapters.' + ch.key + '.title')));
+      if (anyProgress(activeLessons(ch))) {
+        head.appendChild(h('span', { class: 'spacer' }));
+        head.appendChild(GT.W.button(t('reset.chapter'), function () { resetChapter(ch); }, 'btn-ghost btn-sm reset-chapter', '↺'));
+      }
+      head.appendChild(h('p', { class: 'chapter-desc' }, t('chapters.' + ch.key + '.desc')));
       var grid = h('div', { class: 'lesson-grid' });
       ch.lessons.forEach(function (l) { grid.appendChild(lessonCard(l, ch)); });
       section.appendChild(head);
@@ -131,7 +168,7 @@
         : started ? h('span', { class: 'badge hot' }, t('home.inProgress')) : h('span', { class: 'badge' }, t('home.notStarted'));
       var pct = p.completed ? 100 : started ? Math.round((p.max + 1) / (c.pages + 1) * 100) : 0;
       var href = '#/lesson/' + c.id + '/' + (started && !p.completed ? (p.slide || 0) + 1 : 1);
-      return h('a', { class: 'lesson-card featured', href: href, style: { '--ch-color': ch.accent || 'var(--primary)' } },
+      var card = h('a', { class: 'lesson-card featured', href: href, style: { '--ch-color': ch.accent || 'var(--primary)' } },
         h('div', { class: 'row' }, h('div', { class: 'num' }, c.code), h('span', { class: 'spacer' }), status),
         h('h3', null, title),
         h('p', null, desc),
@@ -139,6 +176,9 @@
           h('span', null, t('home.pages', { n: c.pages })),
           p.quizBest !== undefined ? h('span', null, '· ⭐ ' + t('home.best', { n: p.quizBest })) : null),
         h('div', { class: 'progress' }, h('i', { style: { width: pct + '%' } })));
+      var menu = GT.W.Reset.menu(c, { onLesson: render, onQuiz: render });
+      if (!menu) return card;
+      return h('div', { class: 'lesson-card-wrap has-menu' }, card, menu);
     }
 
     render();

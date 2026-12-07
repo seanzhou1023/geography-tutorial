@@ -233,7 +233,165 @@
     return wrap;
   }
 
+  /**
+   * Confirmation dialog. Returns a Promise<boolean>.
+   * o: { title, message, confirmLabel, cancelLabel, danger }
+   * Esc, the backdrop and Cancel all cancel; focus starts on Cancel (safer for destructive actions).
+   */
+  function confirmDialog(o) {
+    return new Promise(function (resolve) {
+      var opener = document.activeElement;
+      var titleId = 'dlg-' + Date.now();
+      var cancel = h('button', { type: 'button', class: 'btn' }, o.cancelLabel || t('ui.cancel'));
+      var ok = h('button', { type: 'button', class: 'btn ' + (o.danger ? 'btn-danger' : 'btn-primary') }, o.confirmLabel || t('ui.confirm'));
+      var box = h('div', { class: 'modal', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': titleId },
+        h('h3', { id: titleId }, o.title),
+        o.message ? h('div', { class: 'rich', html: util.rich(o.message) }) : null,
+        h('div', { class: 'modal-actions' }, cancel, ok));
+      var backdrop = h('div', { class: 'modal-backdrop' }, box);
+      function close(result) {
+        document.removeEventListener('keydown', onKey, true);
+        backdrop.classList.add('closing');
+        setTimeout(function () { backdrop.remove(); }, util.reducedMotion ? 0 : 160);
+        if (opener && opener.focus && document.contains(opener)) opener.focus();
+        resolve(result);
+      }
+      function onKey(ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); close(false); }
+        if (ev.key === 'Tab') { // keep focus inside the dialog
+          var f = [cancel, ok];
+          var i = f.indexOf(document.activeElement);
+          ev.preventDefault();
+          f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+        }
+      }
+      cancel.addEventListener('click', function () { close(false); });
+      ok.addEventListener('click', function () { close(true); });
+      backdrop.addEventListener('click', function (ev) { if (ev.target === backdrop) close(false); });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(backdrop);
+      cancel.focus();
+    });
+  }
+
+  /**
+   * Small popover menu attached to a trigger button.
+   * items: [{ label, icon, danger, disabled, note, onSelect }], or a function returning them
+   * (called each time the menu opens, so states are always current).
+   * Closes on outside click, Esc or selection.
+   */
+  function popMenu(trigger, items) {
+    var menu = h('div', { class: 'pop-menu', role: 'menu' });
+    var open = false;
+    function build() {
+      util.clear(menu);
+      (typeof items === 'function' ? items() : items).forEach(function (it) {
+        var b = h('button', {
+          type: 'button', role: 'menuitem', class: 'pop-item' + (it.danger ? ' danger' : ''),
+          disabled: !!it.disabled, 'aria-disabled': it.disabled ? 'true' : null
+        },
+        it.icon ? h('span', { class: 'ico', 'aria-hidden': 'true' }, it.icon) : null,
+        h('span', { class: 'pop-text' }, it.label, it.note ? h('small', null, it.note) : null));
+        b.addEventListener('click', function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          if (it.disabled) return;
+          hide();
+          it.onSelect();
+        });
+        menu.appendChild(b);
+      });
+    }
+    function onDoc(ev) { if (!menu.contains(ev.target) && ev.target !== trigger) hide(); }
+    function onKey(ev) { if (ev.key === 'Escape') { hide(); trigger.focus(); } }
+    function show() {
+      build();
+      open = true;
+      menu.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      document.addEventListener('click', onDoc, true);
+      document.addEventListener('keydown', onKey);
+      var first = menu.querySelector('button:not([disabled])');
+      if (first) first.focus();
+    }
+    function hide() {
+      if (!open) return;
+      open = false;
+      menu.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', onDoc, true);
+      document.removeEventListener('keydown', onKey);
+    }
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); if (open) hide(); else show(); });
+    return { el: menu, hide: hide };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Reset actions, shared by the home, lesson and quiz pages.            */
+  /* Each one asks for confirmation, clears, shows a toast, then onDone(). */
+  /* ------------------------------------------------------------------ */
+
+  // Titles live in the catalog (keyed by catalog key); a lesson's own text key can differ.
+  function lessonTitle(l) {
+    var entry = (GT.findLesson && GT.findLesson(l.id)) || l;
+    return t('catalog.' + entry.key + '.title');
+  }
+
+  function askReset(title, message, doClear, onDone) {
+    return confirmDialog({ title: title, message: message, confirmLabel: t('reset.confirm'), danger: true })
+      .then(function (yes) {
+        if (!yes) return false;
+        doClear();
+        util.toast(t('reset.done'), 'ok');
+        if (onDone) onDone();
+        return true;
+      });
+  }
+
+  var Reset = {
+    lesson: function (l, onDone) {
+      return askReset(t('reset.lessonTitle', { code: l.code }), t('reset.lessonMsg', { title: lessonTitle(l) }),
+        function () { GT.progress.clear([l.id], 'all'); }, onDone);
+    },
+    quiz: function (l, onDone) {
+      return askReset(t('reset.quizTitle', { code: l.code }), t('reset.quizMsg', { title: lessonTitle(l) }),
+        function () { GT.progress.clear([l.id], 'quiz'); }, onDone);
+    },
+    chapter: function (ch, onDone) {
+      var ids = ch.lessons.filter(function (l) { return !l.soon; }).map(function (l) { return l.id; });
+      return askReset(t('reset.chapterTitle', { n: ch.id }), t('reset.chapterMsg', { title: t('chapters.' + ch.key + '.title') }),
+        function () { GT.progress.clear(ids, 'all'); }, onDone);
+    },
+    course: function (onDone) {
+      return askReset(t('reset.courseTitle'), t('reset.courseMsg'), function () { GT.progress.clear(null, 'all'); }, onDone);
+    },
+    /**
+     * "⋯" progress menu for one lesson: Restart lesson + Clear quiz score.
+     * "Clear quiz score" is always listed, greyed out when there's no quiz score yet.
+     * o: { onLesson, onQuiz } run after the matching reset. Returns null when there's nothing to reset.
+     */
+    menu: function (l, o) {
+      o = o || {};
+      if (!GT.progress.has(l.id)) return null;
+      var trigger = h('button', { type: 'button', class: 'card-menu-btn', title: t('reset.menu'), 'aria-label': t('reset.menu') + ': ' + l.code }, '⋯');
+      var menu = popMenu(trigger, function () {
+        var hasQuiz = GT.progress.has(l.id, 'quiz');
+        return [
+          { label: t('reset.lesson'), icon: '↺', danger: true, onSelect: function () { Reset.lesson(l, o.onLesson); } },
+          { label: t('reset.quiz'), icon: '✎', disabled: !hasQuiz, note: hasQuiz ? null : t('reset.noQuiz'),
+            onSelect: function () { Reset.quiz(l, o.onQuiz); } }
+        ];
+      });
+      return h('span', { class: 'menu-anchor' }, trigger, menu.el);
+    }
+  };
+
+
   GT.W = {
+    confirm: confirmDialog,
+    popMenu: popMenu,
+    Reset: Reset,
     button: button,
     relabel: relabel,
     playToggle: playToggle,
