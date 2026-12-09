@@ -133,7 +133,29 @@ v.parts(names), v.focus(names), v.clearFocus(), v.onPartClick(fn), v.range, v.de
 6. **Summary** with a colour-coded table.
 7. **Quiz**: 12 questions covering all 6 types (`choice`, `truefalse`, `multi`, `hotspot`,
    `watch`, `match`).
+8. **Challenge** (optional): an extra bank of ~50 questions for learners who want more (§4b).
 
+## 4b. Challenge banks (extra questions)
+
+A lesson can ship an optional, larger question bank, opened at `#/lesson/<id>/challenge`:
+
+- **Files**: `challenge.js` calls `GT.registerChallenge(id, [questions])` using the same six
+  question types as the quiz; texts live in `challenge.<lang>.js` under `<key>.challenge.<qid>`.
+  They are **lazy-loaded** only when the challenge opens. Add `challenge: <count>` to the
+  lesson's catalog entry so the UI knows a bank exists.
+- **Flow**: a start screen lets the learner pick **10 / 20 / all** questions, drawn at random
+  (options are shuffled too), so every round differs. Results offer *New round* (same size,
+  new draw) and *Change number of questions*. Rounds longer than 15 list only the missed
+  questions first, with a *Show all* toggle.
+- **Scores**: saved as `challengeBest` / `challengeLast`. They **never** change `completed`,
+  which comes from the lesson quiz. The home card shows `🏆 Challenge N%`.
+- **Entry points**: a link under the quiz intro and a call-to-action card on the quiz results.
+- **Content**: a few warm-ups, then deeper questions — calculations, diagrams (diagram
+  questions can reuse the lesson quiz's `diagram` functions via `GT.lessons[id].quiz`, or
+  build views with `GT.Earth` / `GT.Cosmos`), and applying ideas to new places and dates.
+  Every question needs an `explain` that teaches, in both languages.
+- **Checks**: the correct choice option is listed first; keys and array lengths must match
+  across languages.
 ## 5. Resetting progress
 
 Same design as the music-tutorial. Learners can clear progress at four levels. Every reset
@@ -144,11 +166,12 @@ also cancel), then re-renders and shows a toast.
 | --- | --- | --- |
 | **Lesson** | `⋯` menu on a started lesson card, next to the page counter on every lesson page, or next to the quiz title → *Restart lesson* | Page progress + quiz score + unfinished quiz attempt |
 | **Quiz** | Same `⋯` menu → *Clear quiz score* (greyed out until a quiz has been taken or started) | `quizBest`, `quizLast`, `completed` + unfinished attempt; page progress kept. On the quiz page, the quiz restarts at question 1 |
+| **Challenge** | Same `⋯` menu → *Clear challenge score* (lessons with a challenge bank; greyed out until there is one) | `challengeBest`, `challengeLast` + unfinished challenge round |
 | **Chapter** | *↺ Reset chapter* in the chapter header | Everything for every lesson in the chapter |
 | **Everything** | *Your progress* panel at the bottom of the home page → *Reset all progress* | All lesson progress; language and sound settings are kept |
 
-API: `GT.progress.clear(ids | null, 'all' | 'quiz')`, `GT.progress.has(id, 'any' | 'quiz')`,
-and the shared helpers `GT.W.Reset.{lesson, quiz, chapter, course, menu}` (confirmation and
+API: `GT.progress.clear(ids | null, 'all' | 'quiz' | 'challenge')`, `GT.progress.has(id, 'any' | 'quiz' | 'challenge')`,
+and the shared helpers `GT.W.Reset.{lesson, quiz, challenge, chapter, course, menu}` (confirmation and
 toast built in). An unfinished quiz attempt (kept in memory by `quiz.js`) counts as progress.
 Reset buttons only appear when there is something to clear.
 

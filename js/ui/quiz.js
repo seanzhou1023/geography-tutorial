@@ -11,6 +11,12 @@
  *
  * Responses are stored by index / part id (language-independent), so
  * switching language mid-quiz keeps the learner's answers.
+ *
+ * Two modes share this engine:
+ *   quiz       the lesson's own quiz (lesson.quiz, texts <key>.quiz.*); a score ≥ 60% completes the lesson
+ *   challenge  an optional extra bank (lesson.challenge, texts <key>.challenge.*): the learner picks
+ *              10 / 20 / all questions, drawn at random; it keeps its own best score and never
+ *              affects completion
  */
 (function () {
   'use strict';
@@ -34,10 +40,28 @@
     return t(base + '.left').map(function (x) { return util.richInline(x); });
   }
 
-  function newState(lesson) {
-    var st = { idx: 0, phase: 'answer', responses: {}, results: {}, orders: {}, score: null };
-    lesson.quiz.forEach(function (q) {
-      var base = lesson.key + '.quiz.' + q.id;
+  /** How many questions the challenge picker offers (the last option is "all"). */
+  var CHALLENGE_SIZES = [10, 20];
+
+  function config(lesson, mode) {
+    var ch = mode === 'challenge';
+    return {
+      mode: ch ? 'challenge' : 'quiz',
+      ns: ch ? 'challenge' : 'quiz',
+      key: ch ? lesson.id + ':challenge' : String(lesson.id),
+      pool: (ch ? lesson.challenge : lesson.quiz) || []
+    };
+  }
+
+  /** A fresh attempt. ids: the questions to ask (all of them for the quiz; a random draw for the challenge). */
+  function newState(lesson, cfg, ids) {
+    if (!ids && cfg.mode === 'challenge') {
+      return { phase: 'setup', size: null, idx: 0, ids: [], responses: {}, results: {}, orders: {}, score: null };
+    }
+    ids = ids || cfg.pool.map(function (q) { return q.id; });
+    var st = { idx: 0, phase: 'answer', size: ids.length, ids: ids, responses: {}, results: {}, orders: {}, score: null };
+    questionsOf(cfg, st).forEach(function (q) {
+      var base = lesson.key + '.' + cfg.ns + '.' + q.id;
       if (q.type === 'choice' || q.type === 'multi' || q.type === 'watch') {
         var n = (t(base + '.options') || []).length;
         st.orders[q.id] = q.shuffle === false ? range(n) : util.shuffle(range(n));
@@ -48,6 +72,17 @@
       }
     });
     return st;
+  }
+
+  function questionsOf(cfg, st) {
+    var byId = {};
+    cfg.pool.forEach(function (q) { byId[q.id] = q; });
+    return st.ids.map(function (id) { return byId[id]; }).filter(Boolean);
+  }
+
+  /** Random draw of n challenge questions. */
+  function draw(cfg, n) {
+    return util.shuffle(cfg.pool.map(function (q) { return q.id; })).slice(0, Math.min(n, cfg.pool.length));
   }
 
   /* ------------------------------------------------------------------ */
@@ -287,23 +322,29 @@
   /* View                                                                 */
   /* ------------------------------------------------------------------ */
 
-  function mount(main, lesson) {
-    var st = sessions[lesson.id];
-    if (!st || st.phase === 'done') st = sessions[lesson.id] = newState(lesson);
-    var root = h('div', { class: 'quiz' });
+  function mount(main, lesson, opts) {
+    var cfg = config(lesson, opts && opts.mode);
+    var isChallenge = cfg.mode === 'challenge';
+    var entry = (GT.findLesson && GT.findLesson(lesson.id)) || {};
+    var st = sessions[cfg.key];
+    if (!st || st.phase === 'done') st = sessions[cfg.key] = newState(lesson, cfg);
+    var root = h('div', { class: 'quiz' + (isChallenge ? ' challenge' : '') });
     main.appendChild(root);
     var cleanup = null;
 
-    /** Quiz title with the "⋯" progress menu (clear quiz score / restart lesson). */
+    function restart(ids) {
+      st = sessions[cfg.key] = newState(lesson, cfg, ids);
+      render(true);
+      window.scrollTo({ top: 0 });
+    }
+
+    /** Quiz title with the "⋯" progress menu (clear scores / restart lesson). */
     function titleRow() {
       var row = h('div', { class: 'quiz-title-row' },
-        h('h2', { class: 'section-title' }, t('quiz.title', { n: lesson.code || lesson.id })));
+        h('h2', { class: 'section-title' }, t(isChallenge ? 'quiz.challengeTitle' : 'quiz.title', { n: lesson.code || lesson.id })));
       var menu = GT.W.Reset.menu(lesson, {
-        onQuiz: function () {
-          st = sessions[lesson.id] = newState(lesson);
-          render(true);
-          window.scrollTo({ top: 0 });
-        },
+        onQuiz: function () { if (!isChallenge) restart(); else render(false); },
+        onChallenge: function () { if (isChallenge) restart(); else render(false); },
         onLesson: function () { location.hash = '#/lesson/' + lesson.id + '/1'; }
       });
       if (menu) {
@@ -317,17 +358,57 @@
       if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
       GT.audio.stop();
       util.clear(root);
-      if (st.phase === 'done') renderResults(animate);
+      if (st.phase === 'setup') renderSetup(animate);
+      else if (st.phase === 'done') renderResults(animate);
       else renderQuestion(animate);
     }
 
+    /** Challenge start screen: choose how many questions. */
+    function renderSetup(animate) {
+      root.appendChild(titleRow());
+      var total = cfg.pool.length;
+      var prog = GT.progress.get(lesson.id);
+      var card = h('div', { class: 'quiz-card challenge-setup' + (animate ? ' enter' : '') });
+      card.appendChild(h('div', { class: 'big', 'aria-hidden': 'true' }, '🏆'));
+      card.appendChild(h('h3', null, t('quiz.challengeHead', { total: total })));
+      card.appendChild(h('p', { class: 'rich', html: util.rich(t('quiz.challengeIntro', { total: total })) }));
+      var sizes = CHALLENGE_SIZES.filter(function (n) { return n < total; }).concat([total]);
+      var pick = h('div', { class: 'challenge-sizes', role: 'group', 'aria-label': t('quiz.challengePick') });
+      sizes.forEach(function (n, i) {
+        var all = n === total;
+        var b = h('button', { type: 'button', class: 'size-btn' + (all ? ' all' : '') },
+          h('b', null, String(n)),
+          h('span', null, all ? t('quiz.challengeAll') : t('quiz.challengeN', { n: n })),
+          h('small', null, t('quiz.challengeMinutes', { m: Math.max(1, Math.round(n * 0.6)) })));
+        b.addEventListener('click', function () { GT.audio.sfx('tap'); restart(draw(cfg, n)); });
+        pick.appendChild(b);
+        if (i === 0) setTimeout(function () { if (document.contains(b)) b.focus({ preventScroll: true }); }, 0);
+      });
+      card.appendChild(h('div', { class: 'muted small', style: { margin: '14px 0 8px', fontWeight: '700' } }, t('quiz.challengePick')));
+      card.appendChild(pick);
+      if (prog.challengeBest !== undefined) {
+        card.appendChild(h('p', { class: 'muted small', style: { marginTop: '14px' } }, '⭐ ' + t('quiz.challengeBest', { n: prog.challengeBest })));
+      }
+      card.appendChild(h('div', { class: 'row center', style: { marginTop: '16px' } },
+        h('a', { class: 'btn btn-ghost', href: '#/lesson/' + lesson.id + '/quiz' }, '✎ ' + t('quiz.backToQuiz')),
+        h('a', { class: 'btn btn-ghost', href: '#/lesson/' + lesson.id + '/1' }, '📖 ' + t('quiz.review'))));
+      root.appendChild(card);
+    }
+
     function renderQuestion(animate) {
-      var qs = lesson.quiz;
+      var qs = questionsOf(cfg, st);
       var q = qs[st.idx];
-      var base = lesson.key + '.quiz.' + q.id;
+      var base = lesson.key + '.' + cfg.ns + '.' + q.id;
 
       root.appendChild(titleRow());
-      if (st.idx === 0 && st.phase === 'answer') root.appendChild(h('p', { class: 'muted' }, t('quiz.intro', { total: qs.length })));
+      if (st.idx === 0 && st.phase === 'answer') {
+        var intro = h('p', { class: 'muted' }, t(isChallenge ? 'quiz.challengeStart' : 'quiz.intro', { total: qs.length }));
+        if (!isChallenge && entry.challenge) {
+          intro.appendChild(document.createTextNode(' '));
+          intro.appendChild(h('a', { class: 'challenge-link', href: '#/lesson/' + lesson.id + '/challenge' }, t('quiz.challengeTeaser', { total: entry.challenge })));
+        }
+        root.appendChild(intro);
+      }
       root.appendChild(h('div', { class: 'quiz-head' },
         h('div', { class: 'progress' }, h('i', { style: { width: (st.idx / qs.length * 100) + '%' } })),
         h('div', { class: 'count muted small' }, t('quiz.progress', { n: st.idx + 1, total: qs.length }))));
@@ -394,25 +475,31 @@
     }
 
     function finish() {
-      var qs = lesson.quiz;
+      var qs = questionsOf(cfg, st);
       var n = qs.filter(function (q) { return st.results[q.id]; }).length;
       var pct = Math.round(n / qs.length * 100);
       var prev = GT.progress.get(lesson.id);
+      var bestKey = isChallenge ? 'challengeBest' : 'quizBest';
       st.score = {
         n: n, total: qs.length, pct: pct,
-        newBest: prev.quizBest !== undefined && pct > prev.quizBest,
-        best: Math.max(prev.quizBest || 0, pct),
+        newBest: prev[bestKey] !== undefined && pct > prev[bestKey],
+        best: Math.max(prev[bestKey] || 0, pct),
         celebrated: false
       };
-      GT.progress.save(lesson.id, {
-        quizBest: st.score.best, quizLast: pct,
-        completed: !!prev.completed || pct >= 60
-      });
+      if (isChallenge) {
+        // The challenge never changes completion — that comes from the lesson quiz.
+        GT.progress.save(lesson.id, { challengeBest: st.score.best, challengeLast: pct });
+      } else {
+        GT.progress.save(lesson.id, {
+          quizBest: st.score.best, quizLast: pct,
+          completed: !!prev.completed || pct >= 60
+        });
+      }
     }
 
     function renderResults(animate) {
       var sc = st.score;
-      var qs = lesson.quiz;
+      var qs = questionsOf(cfg, st);
       root.appendChild(titleRow());
       var card = h('div', { class: 'quiz-card results' + (animate ? ' enter' : '') });
 
@@ -431,36 +518,57 @@
       for (var i = 0; i < 3; i++) starEl.appendChild(h('span', { class: i < stars ? '' : 'off' }, '⭐'));
       var tier = sc.pct === 100 ? 'perfect' : sc.pct >= 75 ? 'great' : sc.pct >= 50 ? 'ok' : 'low';
 
-      card.appendChild(h('h3', { style: { margin: '0 0 4px', fontSize: '24px' } }, t('quiz.resultsTitle')));
+      card.appendChild(h('h3', { style: { margin: '0 0 4px', fontSize: '24px' } }, t(isChallenge ? 'quiz.challengeDone' : 'quiz.resultsTitle')));
       card.appendChild(ring);
       card.appendChild(starEl);
       card.appendChild(h('p', { style: { fontSize: '17px', margin: '4px 0' } }, t('quiz.msg.' + tier)));
       card.appendChild(h('p', { class: 'muted small' },
         sc.newBest ? '🏆 ' + t('quiz.newBest') : t('quiz.best', { n: sc.best })));
 
-      var list = h('ul', { class: 'review-list', 'aria-label': t('quiz.yourAnswers') });
+      // Long rounds: list only the missed questions first (with a "show all" toggle).
+      var long = qs.length > 15;
+      var missed = qs.filter(function (q) { return !st.results[q.id]; }).length;
+      var list = h('ul', { class: 'review-list' + (long ? ' missed-only' : ''), 'aria-label': t('quiz.yourAnswers') });
       qs.forEach(function (q, idx) {
         var ok = !!st.results[q.id];
-        var txt = GT.plain(t(lesson.key + '.quiz.' + q.id + '.prompt'));
+        var txt = GT.plain(t(lesson.key + '.' + cfg.ns + '.' + q.id + '.prompt'));
         if (txt.length > 96) txt = txt.slice(0, 94) + '…';
         list.appendChild(h('li', { class: ok ? 'ok' : 'bad' },
           h('span', { class: 'mark', 'aria-hidden': 'true' }, ok ? '✓' : '✗'),
           h('span', { class: 'muted' }, (idx + 1) + '.'),
           h('span', null, txt)));
       });
-      card.appendChild(h('h4', { style: { textAlign: 'left', margin: '18px 0 0' } }, t('quiz.yourAnswers')));
+      var heading = h('h4', { style: { textAlign: 'left', margin: '18px 0 0' } },
+        long ? (missed ? t('quiz.missedTitle', { n: missed }) : t('quiz.allRight')) : t('quiz.yourAnswers'));
+      card.appendChild(heading);
       card.appendChild(list);
+      if (long) {
+        var toggle = h('button', { type: 'button', class: 'btn btn-ghost btn-sm review-toggle' }, t('quiz.showAll', { n: qs.length }));
+        toggle.addEventListener('click', function () {
+          var showAll = list.classList.toggle('missed-only') === false;
+          toggle.textContent = showAll ? t('quiz.showMissed') : t('quiz.showAll', { n: qs.length });
+          heading.textContent = showAll ? t('quiz.yourAnswers') : (missed ? t('quiz.missedTitle', { n: missed }) : t('quiz.allRight'));
+        });
+        card.appendChild(toggle);
+      }
 
-      var retry = h('button', { type: 'button', class: 'btn btn-primary' }, '↻ ' + t('quiz.retry'));
-      retry.addEventListener('click', function () {
-        st = sessions[lesson.id] = newState(lesson);
-        render(true);
-        window.scrollTo({ top: 0 });
-      });
-      card.appendChild(h('div', { class: 'row center' },
-        retry,
-        h('a', { class: 'btn', href: '#/lesson/' + lesson.id + '/1' }, '📖 ' + t('quiz.review')),
-        h('a', { class: 'btn btn-ghost', href: '#/' }, t('quiz.home'))));
+      var retry = h('button', { type: 'button', class: 'btn btn-primary' }, '↻ ' + t(isChallenge ? 'quiz.challengeAgain' : 'quiz.retry'));
+      retry.addEventListener('click', function () { restart(isChallenge ? draw(cfg, st.size) : null); });
+      var actions = h('div', { class: 'row center' }, retry);
+      if (isChallenge) {
+        var other = h('button', { type: 'button', class: 'btn' }, '🔢 ' + t('quiz.challengeOther'));
+        other.addEventListener('click', function () { restart(); });
+        actions.appendChild(other);
+      }
+      actions.appendChild(h('a', { class: 'btn', href: '#/lesson/' + lesson.id + '/1' }, '📖 ' + t('quiz.review')));
+      actions.appendChild(h('a', { class: 'btn btn-ghost', href: '#/' }, t('quiz.home')));
+      card.appendChild(actions);
+      if (!isChallenge && entry.challenge) {
+        card.appendChild(h('a', { class: 'challenge-cta', href: '#/lesson/' + lesson.id + '/challenge' },
+          h('span', { class: 'big', 'aria-hidden': 'true' }, '🏆'),
+          h('span', null, h('b', null, t('quiz.challengeCta', { total: entry.challenge })), h('small', null, t('quiz.challengeCtaSub'))),
+          h('span', { class: 'ico', 'aria-hidden': 'true' }, '→')));
+      }
       root.appendChild(card);
 
       if (animate && !sc.celebrated) {
@@ -482,17 +590,26 @@
     };
   }
 
+  function sessionKeys(id, mode) {
+    id = String(id);
+    if (mode === 'quiz') return [id];
+    if (mode === 'challenge') return [id + ':challenge'];
+    return [id, id + ':challenge'];
+  }
+
   GT.QuizView = {
     mount: mount,
-    /** Forget an in-progress attempt (id), or every attempt (null). */
-    resetSession: function (id) {
-      if (id === null || id === undefined) sessions = {};
-      else delete sessions[String(id)];
+    /** Forget in-progress attempts: (id, 'quiz' | 'challenge' | undefined = both), or every attempt (null). */
+    resetSession: function (id, mode) {
+      if (id === null || id === undefined) { sessions = {}; return; }
+      sessionKeys(id, mode).forEach(function (k) { delete sessions[k]; });
     },
-    /** Is there an unfinished attempt with at least one answer? */
-    hasSession: function (id) {
-      var s = sessions[String(id)];
-      return !!s && s.phase !== 'done' && (s.idx > 0 || Object.keys(s.responses).length > 0);
+    /** Is there an unfinished attempt with at least one answer? mode: 'quiz' | 'challenge' | undefined = either */
+    hasSession: function (id, mode) {
+      return sessionKeys(id, mode).some(function (k) {
+        var s = sessions[k];
+        return !!s && s.phase !== 'done' && s.phase !== 'setup' && (s.idx > 0 || Object.keys(s.responses).length > 0);
+      });
     }
   };
 })();

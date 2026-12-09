@@ -1038,6 +1038,37 @@ input[type="range"] { width: 100%; accent-color: var(--primary); margin: 6px 0 2
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
 .confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear both; }
 
+/* ---------------------------------------------------------------- challenge (extra question bank) */
+.challenge-setup { text-align: center; }
+.challenge-setup .big { font-size: 44px; line-height: 1; }
+.challenge-setup h3 { margin: 8px 0 6px; font-size: 22px; }
+.challenge-setup .rich { max-width: 560px; margin: 0 auto; color: var(--ink-2); }
+.challenge-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 560px; margin: 0 auto; }
+.size-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 12px;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink);
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.size-btn b { font-size: 30px; font-family: var(--display-font); color: var(--primary); line-height: 1.1; }
+.size-btn span { font-weight: 700; font-size: 14.5px; }
+.size-btn small { color: var(--muted); font-size: 12.5px; }
+.size-btn:hover, .size-btn:focus-visible { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.size-btn.all b { color: var(--c-orbit, #ef8a17); }
+.review-list.missed-only li.ok { display: none; }
+.review-toggle { margin-top: 6px; }
+.challenge-link { color: var(--primary); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.challenge-link:hover { text-decoration: underline; }
+.challenge-cta {
+  display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 14px 18px; text-align: left; text-decoration: none;
+  border: 2px dashed color-mix(in srgb, var(--primary) 45%, white); border-radius: 16px; background: color-mix(in srgb, var(--primary) 6%, white); color: var(--ink);
+  transition: background .15s, border-color .15s;
+}
+.challenge-cta:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 11%, white); }
+.challenge-cta .big { font-size: 30px; }
+.challenge-cta > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.challenge-cta small { color: var(--muted); font-size: 13px; }
+.challenge-cta .ico { font-size: 20px; color: var(--primary); }
+
 /* ---------------------------------------------------------------- keyframes */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes geIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

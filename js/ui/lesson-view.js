@@ -26,18 +26,20 @@
   /**
    * Clear saved progress.
    *   ids: lesson ids (array), or null for every lesson in the course
-   *   what: 'all' (pages + quiz, default) | 'quiz' (quiz score only; page progress is kept)
+   *   what: 'all' (pages + quiz + challenge, default)
+   *       | 'quiz' (quiz score only; page progress is kept)
+   *       | 'challenge' (challenge score only)
    */
   function clearProgress(ids, what) {
     var all = readAllProgress();
     var keys = ids ? ids.map(String) : Object.keys(all);
-    if (ids && GT.QuizView && GT.QuizView.resetSession) keys.forEach(function (k) { GT.QuizView.resetSession(k); });
+    var mode = what === 'quiz' || what === 'challenge' ? what : undefined;
+    if (ids && GT.QuizView && GT.QuizView.resetSession) keys.forEach(function (k) { GT.QuizView.resetSession(k, mode); });
     keys.forEach(function (k) {
       if (!all[k]) return;
-      if (what === 'quiz') {
-        delete all[k].quizBest;
-        delete all[k].quizLast;
-        delete all[k].completed;
+      if (what === 'quiz' || what === 'challenge') {
+        (what === 'quiz' ? ['quizBest', 'quizLast', 'completed'] : ['challengeBest', 'challengeLast'])
+          .forEach(function (f) { delete all[k][f]; });
         if (!Object.keys(all[k]).length) delete all[k];
       } else {
         delete all[k];
@@ -47,12 +49,14 @@
     if (!ids && GT.QuizView && GT.QuizView.resetSession) GT.QuizView.resetSession(null);
     util.store.set('progress', all);
   }
-  /** Does a lesson have anything saved (or a quiz attempt in progress)? what: 'any' | 'quiz' */
+  /** Does a lesson have anything saved (or an attempt in progress)? what: 'any' | 'quiz' | 'challenge' */
   function hasProgress(id, what) {
     var p = getProgress(id);
-    var attempt = !!(GT.QuizView && GT.QuizView.hasSession && GT.QuizView.hasSession(id));
+    var mode = what === 'quiz' || what === 'challenge' ? what : undefined;
+    var attempt = !!(GT.QuizView && GT.QuizView.hasSession && GT.QuizView.hasSession(id, mode));
     if (what === 'quiz') return p.quizBest !== undefined || attempt;
-    return p.max !== undefined || p.quizBest !== undefined || attempt;
+    if (what === 'challenge') return p.challengeBest !== undefined || attempt;
+    return p.max !== undefined || p.quizBest !== undefined || p.challengeBest !== undefined || attempt;
   }
   GT.progress = { get: getProgress, save: saveProgress, clear: clearProgress, has: hasProgress };
 

@@ -2,8 +2,10 @@
 
 An interactive, bilingual (English / 中文) **geography** tutorial for **absolute beginners**.
 Each lesson is a short slide show with live, animated 3D diagrams you can spin, drag and tap,
-hands-on practice on every page, and a quiz at the end. Progress is saved in the browser and can be
-cleared per lesson, quiz, chapter or all at once (the `⋯` menus and the *Your progress* panel).
+hands-on practice on every page, and a quiz at the end. Want more? Each finished lesson also has a
+**50-question challenge bank**: pick 10, 20 or all 50, drawn at random every round.
+Progress is saved in the browser and can be cleared per lesson, quiz, challenge, chapter or all at
+once (the `⋯` menus and the *Your progress* panel).
 
 It's a **pure static site** (HTML + CSS + vanilla JavaScript): no build step and no
 dependencies. It runs on **GitHub Pages** as-is, and also works when you open `index.html`
@@ -25,7 +27,7 @@ directly from disk.
 
 ## Lesson 1.2 · Geocentric vs. Heliocentric
 
-11 slides plus a 12-question quiz:
+11 slides, a 12-question quiz, and a 50-question challenge bank (`#/lesson/1-2/challenge`):
 
 | # | Slide | What the learner does |
 | --- | --- | --- |
@@ -43,7 +45,7 @@ directly from disk.
 
 ## Lesson 3.3 · Solstices & Equinoxes
 
-16 slides plus a 13-question quiz. The prerequisites are taught inside the lesson, so
+16 slides, a 13-question quiz, and a 50-question challenge bank (`#/lesson/3-3/challenge`). The prerequisites are taught inside the lesson, so
 learners can start here without any background:
 
 | # | Slide | What the learner does |
@@ -105,8 +107,8 @@ js/ui/quiz.js                      quiz engine (6 question types, results screen
 js/ui/home.js                      landing page with live orbit animation
 js/app.js                          hash router (#/lesson/3-3/4, #/lesson/3-3/quiz) & lazy loader
 lessons/catalog.js                 chapters → lessons registry
-lessons/ch01-universe/02-geocentric-heliocentric/  Lesson 1.2 (lesson.js + i18n.{en,zh}.js)
-lessons/ch03-earth-motions/03-solstice-equinox/    Lesson 3.3 (lesson.js + i18n.{en,zh}.js)
+lessons/ch01-universe/02-geocentric-heliocentric/  Lesson 1.2 (lesson.js + i18n.{en,zh}.js; challenge.js + challenge.{en,zh}.js)
+lessons/ch03-earth-motions/03-solstice-equinox/    Lesson 3.3 (lesson.js + i18n.{en,zh}.js; challenge.js + challenge.{en,zh}.js)
 ```
 
 ### Adding a lesson
@@ -116,6 +118,8 @@ lessons/ch03-earth-motions/03-solstice-equinox/    Lesson 3.3 (lesson.js + i18n.
    plus `i18n.en.js` and `i18n.zh.js` for its text.
 2. In `lessons/catalog.js`, give the lesson a `dir` and `pages` and remove `soon: true`.
 3. Its title and description already live under `catalog.l3_4` in `js/i18n/ui.{en,zh}.js`.
+4. Optional: add a challenge bank (`challenge.js` + `challenge.{en,zh}.js`) and `challenge: 50`
+   in the catalog entry — see DESIGN.md §4b.
 
 See [DESIGN.md](DESIGN.md) for the engine API, colour system and lesson conventions.
 
