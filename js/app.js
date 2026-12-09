@@ -6,7 +6,7 @@
  *          #/lesson/3-3         chapter 3, lesson 3 (resumes where you left off)
  *          #/lesson/3-3/4       chapter 3, lesson 3, page 4
  *          #/lesson/3-3/quiz    chapter 3, lesson 3 quiz
- *          #/lesson/3-3/challenge   extra question bank (pick 10 / 20 / all)
+ *          #/lesson/3-3/practice    extra practice (generated question sets)
  */
 (function () {
   'use strict';
@@ -30,7 +30,8 @@
     if (parts[0] === 'lesson' && parts[1]) {
       var id = parts[1];
       if (parts[2] === 'quiz') return { name: 'quiz', id: id };
-      if (parts[2] === 'challenge') return { name: 'challenge', id: id };
+      // `challenge` was the earlier name of extra practice; keep old links working.
+      if (parts[2] === 'practice' || parts[2] === 'challenge') return { name: 'practice', id: id };
       return { name: 'lesson', id: id, slide: parts[2] ? Math.max(0, parseInt(parts[2], 10) - 1 || 0) : null };
     }
     return { name: 'notfound' };
@@ -53,21 +54,18 @@
     });
   }
 
-  /** Load a lesson plus its optional challenge bank (challenge.<lang>.js + challenge.js). */
-  function loadChallenge(id) {
+  /** Load a lesson plus its Extra practice (practice.<lang>.js texts + practice.js generators). */
+  function loadPractice(id) {
     return loadLesson(id).then(function (lesson) {
-      if (lesson.challenge) return lesson;
+      if (lesson.practice) return lesson;
       var entry = GT.findLesson(id);
-      if (!entry.challenge) throw new Error('Lesson ' + id + ' has no challenge');
-      var files = GT.i18n.languages.map(function (l) { return entry.dir + 'challenge.' + l.code + '.js'; });
+      if (!entry.practice) return lesson;
+      var files = GT.i18n.languages.map(function (l) { return entry.dir + 'practice.' + l.code + '.js'; });
       return Promise.all(files.map(function (f) {
         return util.loadScripts([f]).catch(function (e) { console.warn(e.message); });
       })).then(function () {
-        return util.loadScripts([entry.dir + 'challenge.js']);
-      }).then(function () {
-        if (!lesson.challenge) throw new Error('Challenge ' + id + ' did not register');
-        return lesson;
-      });
+        return util.loadScripts([entry.dir + 'practice.js']);
+      }).then(function () { return lesson; });
     });
   }
 
@@ -101,9 +99,9 @@
       current = { type: 'home', view: GT.HomeView.mount(main) };
       return;
     }
-    if (r.name === 'lesson' || r.name === 'quiz' || r.name === 'challenge') {
+    if (r.name === 'lesson' || r.name === 'quiz' || r.name === 'practice') {
       main.appendChild(h('div', { class: 'boot-msg' }, t('ui.loading')));
-      (r.name === 'challenge' ? loadChallenge : loadLesson)(r.id).then(function (lesson) {
+      (r.name === 'practice' ? loadPractice : loadLesson)(r.id).then(function (lesson) {
         if (my !== token) return;
         util.clear(main);
         if (r.name === 'lesson') {
@@ -141,9 +139,9 @@
       crumbs.appendChild(h('a', { href: '#/lesson/' + r.id + '/1' },
         entry.code + ' ' + t('catalog.' + entry.key + '.title')));
     }
-    if (r.name === 'quiz' || r.name === 'challenge') {
+    if (r.name === 'quiz' || r.name === 'practice') {
       crumbs.appendChild(h('span', { class: 'sep', 'aria-hidden': 'true' }, '›'));
-      crumbs.appendChild(h('span', null, t(r.name === 'quiz' ? 'ui.quiz' : 'ui.challenge')));
+      crumbs.appendChild(h('span', null, t(r.name === 'quiz' ? 'ui.quiz' : 'quiz.practiceLink')));
     }
   }
 

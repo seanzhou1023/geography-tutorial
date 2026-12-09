@@ -7,8 +7,9 @@
  *   2. Add `dir` and `pages` to its entry below and remove `soon: true`
  *      (also remove `soon` from the chapter if it is its first lesson).
  *   3. Its title & description live in js/i18n/ui.<lang>.js under `catalog.<key>`.
- *   4. Optional: an extra "challenge" question bank — challenge.js (calls
- *      GT.registerChallenge) plus challenge.<lang>.js — and `challenge: <count>` here.
+ *   4. Extra practice: put the generators in practice.js (GT.registerPractice) and their texts in
+ *      practice.<lang>.js — both load only when the practice page opens — and add `practice: true`
+ *      here, so the home and quiz pages know about it before those files load (DESIGN.md §4b).
  *
  * Lesson files are lazy-loaded on demand the first time the lesson is opened.
  */
@@ -18,15 +19,15 @@
 
   GT.lessons = {};
   GT.registerLesson = function (lesson) { GT.lessons[String(lesson.id)] = lesson; };
-  // Optional extra question bank (challenge.js), loaded on demand after the lesson itself.
-  GT.registerChallenge = function (id, questions) { GT.lessons[String(id)].challenge = questions; };
+  // Extra practice generators (practice.js), loaded on demand after the lesson itself.
+  GT.registerPractice = function (id, generators) { GT.lessons[String(id)].practice = generators; };
 
   GT.chapters = [
     {
       id: 1, key: 'ch1', accent: '#8e5cd9',
       lessons: [
         { id: '1-1', code: '1.1', key: 'l1_1', soon: true },
-        { id: '1-2', code: '1.2', key: 'l1_2', dir: 'lessons/ch01-universe/02-geocentric-heliocentric/', pages: 11, challenge: 50 },
+        { id: '1-2', code: '1.2', key: 'l1_2', dir: 'lessons/ch01-universe/02-geocentric-heliocentric/', pages: 11, practice: true },
         { id: '1-3', code: '1.3', key: 'l1_3', soon: true }
       ]
     },
@@ -44,7 +45,7 @@
       lessons: [
         { id: '3-1', code: '3.1', key: 'l3_1', soon: true },
         { id: '3-2', code: '3.2', key: 'l3_2', soon: true },
-        { id: '3-3', code: '3.3', key: 'l3_3', dir: 'lessons/ch03-earth-motions/03-solstice-equinox/', pages: 16, challenge: 50 },
+        { id: '3-3', code: '3.3', key: 'l3_3', dir: 'lessons/ch03-earth-motions/03-solstice-equinox/', pages: 16, practice: true },
         { id: '3-4', code: '3.4', key: 'l3_4', soon: true },
         { id: '3-5', code: '3.5', key: 'l3_5', soon: true }
       ]

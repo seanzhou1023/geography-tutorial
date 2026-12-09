@@ -175,7 +175,7 @@
         h('div', { class: 'meta' },
           h('span', null, t('home.pages', { n: c.pages })),
           p.quizBest !== undefined ? h('span', null, '· ⭐ ' + t('home.best', { n: p.quizBest })) : null,
-          p.challengeBest !== undefined ? h('span', null, '· 🏆 ' + t('home.challengeBest', { n: p.challengeBest })) : null),
+          p.practiceBest !== undefined ? h('span', null, '· 🎯 ' + t('home.practiceBest', { n: p.practiceBest })) : null),
         h('div', { class: 'progress' }, h('i', { style: { width: pct + '%' } })));
       var menu = GT.W.Reset.menu(c, { onLesson: render, onQuiz: render });
       if (!menu) return card;

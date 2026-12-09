@@ -15,7 +15,25 @@
   var t = GT.t;
 
   /* ---------- progress (localStorage) ---------- */
-  function readAllProgress() { return util.store.get('progress', {}); }
+  var migrated = false;
+  function readAllProgress() {
+    var all = util.store.get('progress', {});
+    // One-time rename: the earlier "challenge" scores are now "practice" scores.
+    if (!migrated) {
+      migrated = true;
+      var changed = false;
+      Object.keys(all).forEach(function (k) {
+        var p = all[k];
+        if (p && p.challengeBest !== undefined) {
+          if (p.practiceBest === undefined) { p.practiceBest = p.challengeBest; p.practiceLast = p.challengeLast; }
+          delete p.challengeBest; delete p.challengeLast;
+          changed = true;
+        }
+      });
+      if (changed) util.store.set('progress', all);
+    }
+    return all;
+  }
   function getProgress(id) { return readAllProgress()[String(id)] || {}; }
   function saveProgress(id, patch) {
     var all = readAllProgress();
@@ -26,37 +44,31 @@
   /**
    * Clear saved progress.
    *   ids: lesson ids (array), or null for every lesson in the course
-   *   what: 'all' (pages + quiz + challenge, default)
-   *       | 'quiz' (quiz score only; page progress is kept)
-   *       | 'challenge' (challenge score only)
+   *   what: 'all' (pages + quiz + practice, default) | 'quiz' (quiz and practice scores; page progress is kept)
    */
   function clearProgress(ids, what) {
     var all = readAllProgress();
     var keys = ids ? ids.map(String) : Object.keys(all);
-    var mode = what === 'quiz' || what === 'challenge' ? what : undefined;
-    if (ids && GT.QuizView && GT.QuizView.resetSession) keys.forEach(function (k) { GT.QuizView.resetSession(k, mode); });
+    if (ids && GT.QuizView && GT.QuizView.resetSession) keys.forEach(function (k) { GT.QuizView.resetSession(k); });
     keys.forEach(function (k) {
       if (!all[k]) return;
-      if (what === 'quiz' || what === 'challenge') {
-        (what === 'quiz' ? ['quizBest', 'quizLast', 'completed'] : ['challengeBest', 'challengeLast'])
-          .forEach(function (f) { delete all[k][f]; });
+      if (what === 'quiz') {
+        ['quizBest', 'quizLast', 'completed', 'practiceBest', 'practiceLast'].forEach(function (f) { delete all[k][f]; });
         if (!Object.keys(all[k]).length) delete all[k];
       } else {
         delete all[k];
       }
     });
-    // A quiz in progress isn't saved yet, so clear in-memory attempts too.
+    // A quiz or practice set in progress isn't saved yet, so clear in-memory attempts too.
     if (!ids && GT.QuizView && GT.QuizView.resetSession) GT.QuizView.resetSession(null);
     util.store.set('progress', all);
   }
-  /** Does a lesson have anything saved (or an attempt in progress)? what: 'any' | 'quiz' | 'challenge' */
+  /** Does a lesson have anything saved (or an attempt in progress)? what: 'any' | 'quiz' ('quiz' covers practice) */
   function hasProgress(id, what) {
     var p = getProgress(id);
-    var mode = what === 'quiz' || what === 'challenge' ? what : undefined;
-    var attempt = !!(GT.QuizView && GT.QuizView.hasSession && GT.QuizView.hasSession(id, mode));
-    if (what === 'quiz') return p.quizBest !== undefined || attempt;
-    if (what === 'challenge') return p.challengeBest !== undefined || attempt;
-    return p.max !== undefined || p.quizBest !== undefined || p.challengeBest !== undefined || attempt;
+    var attempt = !!(GT.QuizView && GT.QuizView.hasSession && GT.QuizView.hasSession(id));
+    if (what === 'quiz') return p.quizBest !== undefined || p.practiceBest !== undefined || attempt;
+    return p.max !== undefined || p.quizBest !== undefined || p.practiceBest !== undefined || attempt;
   }
   GT.progress = { get: getProgress, save: saveProgress, clear: clearProgress, has: hasProgress };
 

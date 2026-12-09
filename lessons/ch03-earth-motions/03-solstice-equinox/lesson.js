@@ -1510,7 +1510,8 @@
         h('h4', null, '💡 ' + tk('slides.summary.ideasTitle')),
         h('ul', { class: 'key-ideas' }, tk('slides.summary.ideas').map(function (x) { return h('li', { html: util.richInline(x) }); })),
         h('div', { class: 'row center', style: { marginTop: '14px' } },
-          h('a', { class: 'btn btn-primary btn-lg', href: '#/lesson/' + L.lesson.id + '/quiz' }, '✎ ' + tk('slides.summary.cta')))));
+          h('a', { class: 'btn btn-primary btn-lg', href: '#/lesson/' + L.lesson.id + '/quiz' }, '✎ ' + tk('slides.summary.cta')),
+          h('a', { class: 'btn btn-lg', href: '#/lesson/' + L.lesson.id + '/practice' }, '🎯 ' + t('quiz.practiceLink')))));
       return {};
     }
   });
@@ -1584,5 +1585,9 @@
     { id: 'q13', type: 'choice', answer: 0 }
   ];
 
-  GT.registerLesson({ id: '3-3', code: '3.3', chapter: 3, key: K, slides: slides, quiz: quiz });
+
+
+  GT.registerLesson({ id: '3-3', code: '3.3', chapter: 3, key: K, slides: slides, quiz: quiz,
+    // Helpers used by practice.js (Extra practice is loaded only when its page opens).
+    helpers: { tk: tk, fmtLat: fmtLat, lineName: lineName, lineLat: lineLat, city: city, southCity: southCity } });
 })();

@@ -338,6 +338,12 @@
     return t('catalog.' + entry.key + '.title');
   }
 
+  /** Does this lesson offer Extra practice? (catalog flag, or the loaded lesson's generators) */
+  function hasPractice(l) {
+    var entry = GT.findLesson && GT.findLesson(l.id);
+    return !!((entry && entry.practice) || (l.practice && l.practice.length));
+  }
+
   function askReset(title, message, doClear, onDone) {
     return confirmDialog({ title: title, message: message, confirmLabel: t('reset.confirm'), danger: true })
       .then(function (yes) {
@@ -355,12 +361,10 @@
         function () { GT.progress.clear([l.id], 'all'); }, onDone);
     },
     quiz: function (l, onDone) {
-      return askReset(t('reset.quizTitle', { code: l.code }), t('reset.quizMsg', { title: lessonTitle(l) }),
+      var both = hasPractice(l);
+      return askReset(t(both ? 'reset.quizPracticeTitle' : 'reset.quizTitle', { code: l.code }),
+        t(both ? 'reset.quizPracticeMsg' : 'reset.quizMsg', { title: lessonTitle(l) }),
         function () { GT.progress.clear([l.id], 'quiz'); }, onDone);
-    },
-    challenge: function (l, onDone) {
-      return askReset(t('reset.challengeTitle', { code: l.code }), t('reset.challengeMsg', { title: lessonTitle(l) }),
-        function () { GT.progress.clear([l.id], 'challenge'); }, onDone);
     },
     chapter: function (ch, onDone) {
       var ids = ch.lessons.filter(function (l) { return !l.soon; }).map(function (l) { return l.id; });
@@ -373,27 +377,24 @@
     /**
      * "⋯" progress menu for one lesson: Restart lesson + Clear quiz score.
      * "Clear quiz score" is always listed, greyed out when there's no quiz score yet.
-     * Lessons with a challenge bank also get "Clear challenge score" (same greying rule).
-     * o: { onLesson, onQuiz, onChallenge } run after the matching reset. Returns null when there's nothing to reset.
+     * "⋯" progress menu for one lesson: Restart lesson + Clear quiz score
+     * ("Clear quiz & practice scores" when the lesson has Extra practice).
+     * The second item is always listed, greyed out when there's no score yet.
+     * o: { onLesson, onQuiz } run after the matching reset. Returns null when there's nothing to reset.
      */
     menu: function (l, o) {
       o = o || {};
       if (!GT.progress.has(l.id)) return null;
+      var both = hasPractice(l);
       var trigger = h('button', { type: 'button', class: 'card-menu-btn', title: t('reset.menu'), 'aria-label': t('reset.menu') + ': ' + l.code }, '⋯');
       var menu = popMenu(trigger, function () {
         var hasQuiz = GT.progress.has(l.id, 'quiz');
-        var items = [
+        return [
           { label: t('reset.lesson'), icon: '↺', danger: true, onSelect: function () { Reset.lesson(l, o.onLesson); } },
-          { label: t('reset.quiz'), icon: '✎', disabled: !hasQuiz, note: hasQuiz ? null : t('reset.noQuiz'),
+          { label: t(both ? 'reset.quizPractice' : 'reset.quiz'), icon: '✎', disabled: !hasQuiz,
+            note: hasQuiz ? null : t(both ? 'reset.noScores' : 'reset.noQuiz'),
             onSelect: function () { Reset.quiz(l, o.onQuiz); } }
         ];
-        var entry = (GT.findLesson && GT.findLesson(l.id)) || l;
-        if (entry.challenge) {
-          var hasCh = GT.progress.has(l.id, 'challenge');
-          items.push({ label: t('reset.challenge'), icon: '🏆', disabled: !hasCh, note: hasCh ? null : t('reset.noChallenge'),
-            onSelect: function () { Reset.challenge(l, o.onChallenge); } });
-        }
-        return items;
       });
       return h('span', { class: 'menu-anchor' }, trigger, menu.el);
     }
